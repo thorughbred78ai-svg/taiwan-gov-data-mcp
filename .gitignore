@@ -1,0 +1,7 @@
+/target
+*.env
+.env
+telegram.env
+__pycache__/
+*.pyc
+.DS_Store

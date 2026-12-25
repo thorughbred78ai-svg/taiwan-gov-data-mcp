@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""MCP protocol integration test for taiwan-gov-data-mcp (stdlib only).
+
+Runs initialize / tools/list / tools/call / resources / prompts against the
+built binary. Local-service and central-API calls are reported but only
+protocol-shape failures fail the test (services may be offline in CI);
+set MCP_TEST_STRICT=1 to also require live data success.
+
+Usage: cargo build --release && python3 tests/mcp_stdio.py [path-to-binary]
+Creator: HHHuang, MIT.
+"""
+import json
+import os
+import subprocess
+import sys
+
+BIN = sys.argv[1] if len(sys.argv) > 1 else "target/release/taiwan-gov-data-mcp"
+STRICT = os.environ.get("MCP_TEST_STRICT") == "1"
+FAILURES = []
+
+
+def check(label, cond, detail=""):
+    print(("PASS" if cond else "FAIL"), label, detail)
+    if not cond:
+        FAILURES.append(label)
+
+
+def main() -> int:
+    proc = subprocess.Popen(
+        [BIN], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
+    )
+    seq = 0
+
+    def rpc(method, params=None, notify=False):
+        nonlocal seq
+        seq += 1
+        msg = {"jsonrpc": "2.0", "method": method, "params": params or {}}
+        if not notify:
+            msg["id"] = seq
+        proc.stdin.write(json.dumps(msg, ensure_ascii=False) + "\n")
+        proc.stdin.flush()
+        if notify:
+            return None
+        line = proc.stdout.readline()
+        assert line, f"no response for {method}"
+        return json.loads(line)
+
+    init = rpc("initialize", {
+        "protocolVersion": "2025-03-26", "capabilities": {},
+        "clientInfo": {"name": "mcp_stdio.py", "version": "1.0.0"},
+    })
+    check("initialize protocol", init["result"]["protocolVersion"] == "2025-03-26")
+    check("initialize serverInfo", init["result"]["serverInfo"]["name"] == "taiwan-gov-data-mcp")
+    rpc("notifications/initialized", notify=True)
+    check("ping", rpc("ping")["result"] == {})
+
+    tools = rpc("tools/list")["result"]["tools"]
+    check("tools/list count=31", len(tools) == 31, f"got {len(tools)}")
+    writes = [t for t in tools if not t["annotations"]["readOnlyHint"]]
+    check("exactly one write tool", len(writes) == 1 and writes[0]["name"] == "gov_service_write")
+    check("all tools have object schema",
+          all(t["inputSchema"]["type"] == "object" for t in tools))
+
+    def call(name, args=None):
+        return rpc("tools/call", {"name": name, "arguments": args or {}})["result"]
+
+    r = call("gov_services_catalog")
+    check("catalog ok", r["isError"] is False and len(r["structuredContent"]["data"]["services"]) == 13)
+
+    # Write without confirmation must be refused without sending anything.
+    r = call("gov_service_write", {
+        "service": "dashboard", "method": "POST",
+        "path": "/api/subscriptions", "body": {}, "confirm": False,
+    })
+    check("write without confirm refused", r["isError"] is True and "NOT SENT" in r["content"][0]["text"])
+
+    r = call("no_such_tool")
+    check("unknown tool isError", r["isError"] is True)
+
+    live = [
+        ("water_level_dashboard", {}),
+        ("utility_outages", {"county": "桃園市", "limit": 3}),
+        ("hillside_summary", {}),
+        ("groundwater_realtime", {"limit": 3}),
+        ("ncdr_alerts", {"limit": 3}),
+        ("nlsc_town_village_at", {"lon": 121.3, "lat": 25.0}),
+        ("data_gov_tw_dataset", {"dataset_id": "6564"}),
+        ("wra_iow_river_stations", {"county": "桃園", "limit": 3}),
+    ]
+    for name, args in live:
+        r = call(name, args)
+        ok = r["isError"] is False
+        print(("PASS" if ok else "WARN"), f"live {name}", "" if ok else r["content"][0]["text"][:160])
+        if STRICT and not ok:
+            FAILURES.append(f"live {name}")
+
+    res = rpc("resources/list")["result"]["resources"]
+    check("resources/list=3", len(res) == 3)
+    read = rpc("resources/read", {"uri": "gov://limitations"})["result"]
+    check("resources/read limitations", "unknown" in read["contents"][0]["text"])
+    prompts = rpc("prompts/list")["result"]["prompts"]
+    check("prompts/list=2", len(prompts) == 2)
+    got = rpc("prompts/get", {"name": "taiwan_water_situation",
+                              "arguments": {"county": "桃園市"}})["result"]
+    check("prompts/get", "桃園市" in got["messages"][0]["content"]["text"])
+
+    err = rpc("no/such/method")
+    check("unknown method -32601", err["error"]["code"] == -32601)
+
+    proc.stdin.close()
+    proc.wait(timeout=10)
+    print("FAILURES:", FAILURES or "none")
+    return 1 if FAILURES else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

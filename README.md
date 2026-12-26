@@ -1,3 +1,14 @@
+# Taiwan Gov Data MCP — 31 government-data tools for your AI agent
+
+> **Pain point:** AI agents cannot answer live Taiwan questions (flood levels, outages, buses, alerts). This real Rust MCP server wraps 13 local Taiwan open-data packages plus keyless central-agency APIs into **31 MCP tools** for Claude Desktop, Cursor and VS Code.
+
+**One-line install:** `git clone https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp && cd taiwan-gov-data-mcp && cargo build --release`
+
+![screenshot](docs/screenshot.png)
+
+**Ecosystem:** [Taiwan GIS AI](https://github.com/thorughbred78ai-svg/taiwan-gis-ai) · [Showcase](https://thorughbred78ai-svg.github.io/) · [All projects](https://github.com/thorughbred78ai-svg)
+
+---
 # 台灣政府開放資料 MCP Server（taiwan-gov-data-mcp）
 
 [繁體中文](#繁體中文) | [English](#english)
@@ -13,6 +24,8 @@
 **一行啟動 / Quick start：** `git clone https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp.git && cd taiwan-gov-data-mcp && cargo build --release`，再把 `target/release/taiwan-gov-data-mcp` 填入 MCP host 設定（見下方範例）。預編譯 binary（Linux x86_64）見 [Releases](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/releases)。需求：系統 `curl`。
 
 創作者：HHHuang。授權：MIT（見 LICENSE）。無 header logo、無金鑰、無個人資料。
+
+- MCP Registry name: `mcp-name: io.github.thorughbred78ai-svg/taiwan-gov-data-mcp`
 
 > **非官方整合工具。** 防災、停水停電、交通決策以主管機關最新公告為準，緊急狀況撥打 119。水位示範門檻非官方警戒；「無法判讀」與查無資料都不代表安全。程式/AI 輸出須經專業判斷，不得作為行政處分或正式警戒之唯一依據。
 

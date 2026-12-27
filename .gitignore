@@ -5,3 +5,6 @@ telegram.env
 __pycache__/
 *.pyc
 .DS_Store
+
+src-tauri/target/
+src-tauri/gen/

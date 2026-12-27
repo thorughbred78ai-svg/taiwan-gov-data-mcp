@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="zh-TW"><head><meta charset="utf-8"><title>Taiwan Gov Data MCP</title>
+<style>body{font-family:system-ui,sans-serif;margin:24px;background:#0f172a;color:#e2e8f0}h1{font-size:22px}
+input{width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff}
+.card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;margin:10px 0}
+code{color:#7dd3fc}pre{background:#020617;padding:12px;border-radius:8px;overflow:auto}
+button{padding:8px 14px;border-radius:8px;border:0;background:#0284c7;color:#fff;cursor:pointer}
+.mut{color:#94a3b8;font-size:13px}</style></head><body>
+<h1>Taiwan Gov Data MCP / 台灣政府開放資料 MCP</h1>
+<p class="mut">Desktop companion v1.1.0 — the MCP server itself is stdio JSON-RPC (no network port). This window lists its 33 tools and gives the client config. / 桌面伴隨程式：MCP 本體為 stdio JSON-RPC（不綁網路埠），此視窗列出 33 個工具與用戶端設定。Unofficial tool; verify with official sources. 非官方工具，請以官方資料為準。</p>
+<h3>Client config / 用戶端設定</h3>
+<pre id="cfg">{"mcpServers":{"taiwan-gov-data":{"command":"taiwan-gov-data-mcp"}}}</pre>
+<button onclick="navigator.clipboard.writeText(document.getElementById('cfg').textContent)">Copy / 複製</button>
+<p class="mut">Install server: <code>cargo install taiwan-gov-data-mcp</code> · CWA/MOENV tools need your own API keys via env. / CWA、環境部工具需自備金鑰環境變數。</p>
+<input id="q" placeholder="Search tools / 搜尋工具 (e.g. duckdb, bus, 水位)">
+<div id="list"></div>
+<script>
+let tools=[];
+fetch('tools.json').then(r=>r.json()).then(t=>{tools=t;render('')});
+function render(q){document.getElementById('list').innerHTML=tools.filter(t=>(t.name+t.description).toLowerCase().includes(q.toLowerCase()))
+.map(t=>`<div class="card"><code>${t.name}</code><div class="mut">${t.description}</div></div>`).join('')||'<p>No match / 無符合</p>'}
+document.getElementById('q').addEventListener('input',e=>render(e.target.value));
+</script></body></html>

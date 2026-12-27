@@ -1,0 +1,1155 @@
+[
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "本機服務目錄 / Local services catalog"
+  },
+  "description": "列出本 MCP 整合的本機姊妹套件（id/名稱/預設埠/health 路徑/覆寫環境變數），可選即時健康探測。List integrated local sister packages; optionally probe health live. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "probe_health": {
+     "description": "是否即時探測每個服務 health（預設 false）/ probe each health endpoint",
+     "type": "boolean"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "gov_services_catalog",
+  "title": "本機服務目錄 / Local services catalog"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "服務健康檢查 / Service health"
+  },
+  "description": "查單一本機服務 health。Check one local service's health endpoint. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "service": {
+     "description": "本機服務 id / local service id (see gov_services_catalog)",
+     "enum": [
+      "water_data",
+      "water_quality",
+      "water_use",
+      "flood_impact",
+      "groundwater",
+      "road_safety",
+      "sewer_connection",
+      "water_level",
+      "utility_outage",
+      "bus",
+      "bike",
+      "hillside",
+      "dashboard"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "service"
+   ],
+   "type": "object"
+  },
+  "name": "gov_service_health",
+  "title": "服務健康檢查 / Service health"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "通用唯讀 GET / Generic read-only GET"
+  },
+  "description": "對任一本機服務的 /api/* 路徑做唯讀 GET（路徑白名單驗證、query 物件參數）。Generic read-only GET to any local service /api/* path. Read-only; prefer the specific tools below when available.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "path": {
+     "description": "路徑，如 /api/dashboard（須以 /api/ 開頭）/ path starting with /api/",
+     "type": "string"
+    },
+    "query": {
+     "additionalProperties": {
+      "type": [
+       "string",
+       "number",
+       "boolean"
+      ]
+     },
+     "description": "query 參數物件（值為字串/數字/布林）/ query params object",
+     "type": "object"
+    },
+    "service": {
+     "description": "本機服務 id / local service id (see gov_services_catalog)",
+     "enum": [
+      "water_data",
+      "water_quality",
+      "water_use",
+      "flood_impact",
+      "groundwater",
+      "road_safety",
+      "sewer_connection",
+      "water_level",
+      "utility_outage",
+      "bus",
+      "bike",
+      "hillside",
+      "dashboard"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "service",
+    "path"
+   ],
+   "type": "object"
+  },
+  "name": "gov_service_get",
+  "title": "通用唯讀 GET / Generic read-only GET"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "水位警戒儀表板 / Water-level dashboard"
+  },
+  "description": "台灣水位警戒彙總（8917）：各等級站數、縣市彙總、最接近警戒站。示範門檻非官方警戒，無法判讀不代表安全。Water-level alert summary; demo thresholds are not official warnings, unknown is not safe. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "water_level_dashboard",
+  "title": "水位警戒儀表板 / Water-level dashboard"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "水位測站分級 / Water-level stations"
+  },
+  "description": "河川/區排水位站清單與警戒分級（8917）。level: normal|watch|warning|danger|unknown。Stations with graded levels. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "county": {
+     "description": "縣市名，如 桃園市 / county name, e.g. 桃園市",
+     "type": "string"
+    },
+    "level": {
+     "description": "normal|watch|warning|danger|unknown",
+     "type": "string"
+    },
+    "limit": {
+     "default": 100,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 1000,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "q": {
+     "description": "關鍵字 / keyword",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "water_level_stations",
+  "title": "水位測站分級 / Water-level stations"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "水位警戒清單 / Water-level warnings"
+  },
+  "description": "注意等級以上水位站（8917）。Stations at watch level or above. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "county": {
+     "description": "縣市名，如 桃園市 / county name, e.g. 桃園市",
+     "type": "string"
+    },
+    "limit": {
+     "default": 100,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 1000,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "water_level_warnings",
+  "title": "水位警戒清單 / Water-level warnings"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "停水停電公告 / Utility outages"
+  },
+  "description": "停水/降壓/計畫性停電公告（8920）。kind: water|power；provider: taiwater|taipei_water|taipower；status: ongoing|upcoming|ended|unknown。查無不代表無停水停電。Outage notices; no match does not mean no outage. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "county": {
+     "description": "縣市名，如 桃園市 / county name, e.g. 桃園市",
+     "type": "string"
+    },
+    "days": {
+     "default": 14,
+     "description": "未來天數窗，0=全部 / future window days",
+     "maximum": 365,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "district": {
+     "description": "行政區 / district",
+     "type": "string"
+    },
+    "kind": {
+     "description": "water|power",
+     "type": "string"
+    },
+    "limit": {
+     "default": 50,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 1000,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "provider": {
+     "description": "taiwater|taipei_water|taipower",
+     "type": "string"
+    },
+    "q": {
+     "description": "關鍵字 / keyword",
+     "type": "string"
+    },
+    "status": {
+     "description": "ongoing|upcoming|ended|unknown",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "utility_outages",
+  "title": "停水停電公告 / Utility outages"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "地址停水停電比對 / Address outage check"
+  },
+  "description": "以地址/路名文字比對停水停電公告（8920）。查無符合不代表沒有停水停電。Address text match against outage notices. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "days": {
+     "default": 14,
+     "maximum": 365,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "q": {
+     "description": "地址或路名，至少 2 字 / address or road name",
+     "type": "string"
+    }
+   },
+   "required": [
+    "q"
+   ],
+   "type": "object"
+  },
+  "name": "utility_address_check",
+  "title": "地址停水停電比對 / Address outage check"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "公車路線 / Bus routes"
+  },
+  "description": "公車路線搜尋（8921）。city 如 Taoyuan/Taipei/NewTaipei（免金鑰靜態資料範圍以該套件說明為準，全國即時需 TDX 金鑰）。Bus route search. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "city": {
+     "description": "城市代碼，如 Taoyuan / city code",
+     "type": "string"
+    },
+    "limit": {
+     "default": 50,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 500,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "q": {
+     "description": "關鍵字 / keyword",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "bus_routes",
+  "title": "公車路線 / Bus routes"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "公車站牌 / Bus stops"
+  },
+  "description": "公車站牌搜尋（8921）。Bus stop search. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "city": {
+     "description": "城市代碼 / city code",
+     "type": "string"
+    },
+    "limit": {
+     "default": 50,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 500,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "q": {
+     "description": "關鍵字 / keyword",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "bus_stops",
+  "title": "公車站牌 / Bus stops"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "附近公車站牌與 ETA / Nearby bus stops & ETA"
+  },
+  "description": "座標附近站牌與各路線 ETA（8921）。Nearby stops with ETAs. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "city": {
+     "description": "城市代碼 / city code",
+     "type": "string"
+    },
+    "lat": {
+     "description": "緯度 / latitude",
+     "type": "number"
+    },
+    "lon": {
+     "description": "經度 / longitude",
+     "type": "number"
+    },
+    "radius": {
+     "default": 800,
+     "description": "半徑公尺 / radius metres",
+     "maximum": 5000,
+     "minimum": 50,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "lat",
+    "lon"
+   ],
+   "type": "object"
+  },
+  "name": "bus_nearby",
+  "title": "附近公車站牌與 ETA / Nearby bus stops & ETA"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "公車即時位置 / Realtime bus positions"
+  },
+  "description": "即時公車位置（8921；即時資料可用範圍/金鑰需求以該套件回傳為準）。Realtime bus positions. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "city": {
+     "description": "城市代碼 / city code",
+     "type": "string"
+    },
+    "limit": {
+     "default": 50,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 500,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "route_id": {
+     "description": "路線 id / route id",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "bus_realtime",
+  "title": "公車即時位置 / Realtime bus positions"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "公共自行車站點 / Bike-share stations"
+  },
+  "description": "YouBike 等站點搜尋與可借/可還（8922；免金鑰即時僅部分縣市，以回傳為準）。Bike-share station search with availability. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "city": {
+     "description": "城市代碼，如 Taoyuan/Taipei / city code",
+     "type": "string"
+    },
+    "district": {
+     "description": "行政區 / district",
+     "type": "string"
+    },
+    "limit": {
+     "default": 50,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 500,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "only_rent": {
+     "description": "只列可借 / only rentable",
+     "type": "boolean"
+    },
+    "only_return": {
+     "description": "只列可還 / only returnable",
+     "type": "boolean"
+    },
+    "q": {
+     "description": "關鍵字 / keyword",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "bike_stations",
+  "title": "公共自行車站點 / Bike-share stations"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "附近自行車站點 / Nearby bike stations"
+  },
+  "description": "座標附近公共自行車站點（8922）。Nearby bike-share stations. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "city": {
+     "description": "城市代碼 / city code",
+     "type": "string"
+    },
+    "lat": {
+     "description": "緯度 / latitude",
+     "type": "number"
+    },
+    "limit": {
+     "default": 20,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 200,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "lon": {
+     "description": "經度 / longitude",
+     "type": "number"
+    },
+    "radius": {
+     "default": 800,
+     "maximum": 5000,
+     "minimum": 50,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "lat",
+    "lon"
+   ],
+   "type": "object"
+  },
+  "name": "bike_nearby",
+  "title": "附近自行車站點 / Nearby bike stations"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "自行車站點彙總 / Bike summary"
+  },
+  "description": "站數/可借/可還/電輔彙總（8922）。Bike-share summary counts. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "city": {
+     "description": "城市代碼 / city code",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "bike_summary",
+  "title": "自行車站點彙總 / Bike summary"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "山坡地總覽 / Hillside summary"
+  },
+  "description": "土石流潛勢溪流/大規模崩塌/警戒值鄉鎮等計數（8923）。Hillside/debris-flow overview counts. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "hillside_summary",
+  "title": "山坡地總覽 / Hillside summary"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "土石流即時警戒 / Debris-flow alerts"
+  },
+  "description": "土石流/大規模崩塌即時警戒（8923）。查無警戒仍以主管機關公告為準。Live debris-flow/landslide alerts. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "hillside_alerts",
+  "title": "土石流即時警戒 / Debris-flow alerts"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "土石流潛勢溪流 / Debris-flow streams"
+  },
+  "description": "土石流潛勢溪流清單與警戒雨量值（8923）。Debris-flow potential streams with alert rainfall values. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "county": {
+     "description": "縣市名，如 桃園市 / county name, e.g. 桃園市",
+     "type": "string"
+    },
+    "limit": {
+     "default": 50,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 2000,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "q": {
+     "description": "關鍵字 / keyword",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "hillside_debris",
+  "title": "土石流潛勢溪流 / Debris-flow streams"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "地下水即時水位 / Groundwater realtime"
+  },
+  "description": "IoW 即時地下水位站（8908）。Realtime groundwater level stations. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "county": {
+     "description": "縣市名，如 桃園市 / county name, e.g. 桃園市",
+     "type": "string"
+    },
+    "limit": {
+     "default": 50,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 1000,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "q": {
+     "description": "關鍵字 / keyword",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "groundwater_realtime",
+  "title": "地下水即時水位 / Groundwater realtime"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "地下水觀測井 / Groundwater wells"
+  },
+  "description": "觀測井清單（8908）。status: active|disused|all。Observation wells. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "county": {
+     "description": "縣市名，如 桃園市 / county name, e.g. 桃園市",
+     "type": "string"
+    },
+    "limit": {
+     "default": 50,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 1000,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "q": {
+     "description": "關鍵字 / keyword",
+     "type": "string"
+    },
+    "status": {
+     "description": "active|disused|all",
+     "type": "string"
+    },
+    "zone": {
+     "description": "地下水分區 / groundwater zone",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "groundwater_wells",
+  "title": "地下水觀測井 / Groundwater wells"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "跨套件儀表板彙總 / Cross-package dashboard"
+  },
+  "description": "台灣開放資料儀表板跨套件彙總（8925）：水位/警戒/停水停電/公車/自行車等區塊，離線區塊標 offline 不假造。Cross-package aggregate; offline sections are marked, never fabricated. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "bike_city": {
+     "description": "自行車城市 / bike city",
+     "type": "string"
+    },
+    "bus_city": {
+     "description": "公車城市 / bus city",
+     "type": "string"
+    },
+    "weather_county": {
+     "description": "氣象縣市，預設桃園市 / weather county",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "dashboard_overview",
+  "title": "跨套件儀表板彙總 / Cross-package dashboard"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "地址一鍵查詢 / Address one-stop check"
+  },
+  "description": "地址跨套件查詢（8925）：停水停電/自行車/公車/水位並行。Address check across packages. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "q": {
+     "description": "地址，至少 2 字 / address",
+     "type": "string"
+    },
+    "radius": {
+     "default": 800,
+     "maximum": 5000,
+     "minimum": 50,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "q"
+   ],
+   "type": "object"
+  },
+  "name": "dashboard_address",
+  "title": "地址一鍵查詢 / Address one-stop check"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "水庫水情 / Reservoir status"
+  },
+  "description": "水庫蓄水率等水情，蓄水率低到高（8901）。Reservoir storage status. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "limit": {
+     "default": 20,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 200,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "q": {
+     "description": "關鍵字 / keyword",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "water_data_reservoirs",
+  "title": "水庫水情 / Reservoir status"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "河川水位站（水資源資料）/ River level stations"
+  },
+  "description": "河川/區排水位站統一格式（8901）。River/drainage level stations, normalized. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "county": {
+     "description": "縣市名，如 桃園市 / county name, e.g. 桃園市",
+     "type": "string"
+    },
+    "limit": {
+     "default": 50,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 1000,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "q": {
+     "description": "關鍵字 / keyword",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "water_data_river_level",
+  "title": "河川水位站（水資源資料）/ River level stations"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true,
+   "title": "NCDR 即時防災警戒 / NCDR disaster alerts"
+  },
+  "description": "中央：國家災害防救科技中心 NCDR 即時防災警戒 Atom feed（免金鑰直連）。查無不代表安全。Central: NCDR live disaster alerts, keyless. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "limit": {
+     "default": 20,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 200,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "q": {
+     "description": "關鍵字過濾標題/摘要，如 桃園、豪雨 / keyword filter",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "ncdr_alerts",
+  "title": "NCDR 即時防災警戒 / NCDR disaster alerts"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true,
+   "title": "水利署 IoW 水位站直連 / WRA IoW stations (direct)"
+  },
+  "description": "中央：水利署水資源物聯網 IoW 河川/區排水位站直連（免金鑰）。上游無警戒值、基準混雜，分級判讀請用 water_level_stations。Central: WRA IoW stations direct, keyless. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "county": {
+     "description": "縣市名，如 桃園市 / county name, e.g. 桃園市",
+     "type": "string"
+    },
+    "limit": {
+     "default": 50,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 500,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "q": {
+     "description": "關鍵字 / keyword",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "wra_iow_river_stations",
+  "title": "水利署 IoW 水位站直連 / WRA IoW stations (direct)"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true,
+   "title": "NLSC 座標查鄉鎮村里 / NLSC town/village lookup"
+  },
+  "description": "中央：國土測繪中心 NLSC 以經緯度查縣市/鄉鎮市區/村里（免金鑰）。Central: NLSC coordinate to county/town/village, keyless. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "lat": {
+     "description": "緯度 21-27 / latitude",
+     "type": "number"
+    },
+    "lon": {
+     "description": "經度 118-123 / longitude",
+     "type": "number"
+    }
+   },
+   "required": [
+    "lon",
+    "lat"
+   ],
+   "type": "object"
+  },
+  "name": "nlsc_town_village_at",
+  "title": "NLSC 座標查鄉鎮村里 / NLSC town/village lookup"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true,
+   "title": "政府資料開放平臺資料集 / data.gov.tw dataset metadata"
+  },
+  "description": "中央：政府資料開放平臺 data.gov.tw 以資料集編號查詮釋資料（免金鑰 GET，如 6564）。Central: data.gov.tw dataset metadata by numeric id, keyless. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "dataset_id": {
+     "description": "資料集編號，如 6564 / numeric dataset id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "dataset_id"
+   ],
+   "type": "object"
+  },
+  "name": "data_gov_tw_dataset",
+  "title": "政府資料開放平臺資料集 / data.gov.tw dataset metadata"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true,
+   "title": "氣象署開放資料 / CWA open data"
+  },
+  "description": "中央：中央氣象署開放資料（需使用者自備 CWA_API_KEY 環境變數，未設定回明確錯誤、不假造）。dataset: F-C0032-001 一般天氣預報 / O-A0001-001 自動氣象站 / O-A0002-001 自動雨量站。Central: CWA open data; requires user's own CWA_API_KEY env. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "dataset": {
+     "description": "F-C0032-001|O-A0001-001|O-A0002-001",
+     "type": "string"
+    },
+    "limit": {
+     "default": 10,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 100,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "location_name": {
+     "description": "地點名，如 桃園市 / location name",
+     "type": "string"
+    }
+   },
+   "required": [
+    "dataset"
+   ],
+   "type": "object"
+  },
+  "name": "cwa_dataset",
+  "title": "氣象署開放資料 / CWA open data"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true,
+   "readOnlyHint": true,
+   "title": "環境部空氣品質 AQI / MOENV air quality"
+  },
+  "description": "中央：環境部空氣品質指標 AQI（aqx_p_432，需使用者自備 MOENV_API_KEY 環境變數）。Central: MOENV AQI; requires user's own MOENV_API_KEY env. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "county": {
+     "description": "縣市名，如 桃園市 / county name, e.g. 桃園市",
+     "type": "string"
+    },
+    "limit": {
+     "default": 20,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 200,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "moenv_air_quality",
+  "title": "環境部空氣品質 AQI / MOENV air quality"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "DuckDB 唯讀 SQL 查詢 / DuckDB read-only SQL query"
+  },
+  "description": "本機 DuckDB（bundled、in-memory）唯讀 SQL：僅單一 SELECT/WITH，寫入/ATTACH/COPY/LOAD/PRAGMA 等一律拒絕。可查本機 CSV/Parquet/JSON：FROM read_csv_auto('/path/file.csv') / read_parquet(...) / read_json_auto(...) 或 FROM '/path/file.parquet'。路徑須在 allowed_dir（或操作者 GOV_MCP_DUCKDB_ALLOWED_DIRS）內，或為明確非敏感路徑；URL/glob/系統敏感路徑拒絕。params 以 ? placeholder 參數化綁定；max_rows 預設 100、上限 1000，超過標 truncated。Read-only DuckDB SQL over local CSV/Parquet/JSON files; single SELECT/WITH only, bound ? params, hard row cap. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "allowed_dir": {
+     "description": "允許讀取檔案的目錄（選填；操作者 GOV_MCP_DUCKDB_ALLOWED_DIRS 優先）/ directory file paths must stay under",
+     "type": "string"
+    },
+    "max_rows": {
+     "default": 100,
+     "description": "回傳列數上限（硬上限 1000）/ max rows returned (hard cap 1000)",
+     "maximum": 1000,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "params": {
+     "description": "? placeholder 參數（null/boolean/number/string）/ bound parameters for ? placeholders",
+     "items": {
+      "type": [
+       "null",
+       "boolean",
+       "number",
+       "string"
+      ]
+     },
+     "maxItems": 100,
+     "type": "array"
+    },
+    "sql": {
+     "description": "單一 SELECT/WITH SQL，如 SELECT county, count(*) AS n FROM read_csv_auto('/data/stations.csv') GROUP BY county / single SELECT/WITH statement",
+     "type": "string"
+    },
+    "timeout_secs": {
+     "default": 30,
+     "description": "查詢逾時秒數，逾時中斷 / query timeout seconds",
+     "maximum": 120,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "sql"
+   ],
+   "type": "object"
+  },
+  "name": "duckdb_query",
+  "title": "DuckDB 唯讀 SQL 查詢 / DuckDB read-only SQL query"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "DuckDB 描述本機資料檔 / DuckDB describe local data file"
+  },
+  "description": "唯讀描述本機 CSV/TSV/Parquet/JSON/NDJSON 檔：欄位、列數、大小與前幾列預覽，先看結構再用 duckdb_query 查詢。路徑限制同 duckdb_query（allowed_dir/明確非敏感路徑，URL/glob/敏感路徑拒絕）。Describe a local CSV/Parquet/JSON file (columns, row count, preview) before querying it. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "allowed_dir": {
+     "description": "允許讀取的目錄（選填）/ directory the path must stay under",
+     "type": "string"
+    },
+    "path": {
+     "description": "本機檔案明確路徑，如 /data/stations.csv / explicit local file path",
+     "type": "string"
+    },
+    "preview_rows": {
+     "default": 5,
+     "description": "預覽列數 / preview rows",
+     "maximum": 50,
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "type": "object"
+  },
+  "name": "duckdb_describe_file",
+  "title": "DuckDB 描述本機資料檔 / DuckDB describe local data file"
+ },
+ {
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": false,
+   "readOnlyHint": false,
+   "title": "⚠️ 寫入本機服務（需確認）/ WRITE to local service (confirmation required)"
+  },
+  "description": "WRITE — 唯一寫入工具：對 dashboard(8925)/water_level(8917) 的訂閱/門檻/淹水感測/書籤端點 POST 或 DELETE。必須先取得使用者明確確認並帶 confirm=true，否則不送出任何請求；GOV_MCP_READ_ONLY=1 時完全停用。金鑰寫入端點（/api/keys）不在白名單。The only write tool; requires explicit user confirmation via confirm=true, otherwise nothing is sent.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "body": {
+     "description": "POST JSON body，格式見該套件 docs/API.md / POST JSON body",
+     "type": "object"
+    },
+    "confirm": {
+     "description": "必須為 true，表示已取得使用者明確確認 / must be true: user explicitly confirmed this write",
+     "type": "boolean"
+    },
+    "method": {
+     "description": "POST 新增 / DELETE 刪除（路徑含 id）",
+     "enum": [
+      "POST",
+      "DELETE"
+     ],
+     "type": "string"
+    },
+    "path": {
+     "description": "白名單路徑：/api/subscriptions、/api/thresholds、/api/flood-sensors、/api/bookmarks（DELETE 可加 /{id}）",
+     "type": "string"
+    },
+    "service": {
+     "description": "目標服務 / target service",
+     "enum": [
+      "dashboard",
+      "water_level"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "service",
+    "method",
+    "path",
+    "confirm"
+   ],
+   "type": "object"
+  },
+  "name": "gov_service_write",
+  "title": "⚠️ 寫入本機服務（需確認）/ WRITE to local service (confirmation required)"
+ }
+]

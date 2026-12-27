@@ -1,0 +1,17 @@
+[package]
+name = "taiwan-gov-data-mcp-desktop"
+version = "1.1.0"
+edition = "2021"
+description = "Taiwan Gov Data MCP desktop companion (Tauri) / 台灣政府開放資料 MCP 桌面版"
+license = "MIT"
+repository = "https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp"
+[workspace]
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+[dependencies]
+tauri = { version = "2", features = [] }
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

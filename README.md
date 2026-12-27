@@ -157,3 +157,16 @@ See [docs/API.md](docs/API.md) for parameters/returns and [mcp/README.md](mcp/RE
 ### Limitations
 
 Offline local services return explicit errors (never fabricated data); socket-activated services may be slow on first call. Bus/bike realtime coverage and key requirements follow each package's own response (e.g. upstream 401 when TDX guest quota is exhausted is reported as-is). CWA/MOENV success paths were not verified with real keys — only endpoint existence and the no-key error path. stdio transport only; use a standard MCP proxy if your host needs HTTP.
+
+## Desktop companion (Tauri) / 桌面伴隨程式
+
+v1.1.0 adds a Tauri desktop companion (`taiwan-gov-data-mcp-desktop` in the
+GitHub Release): it lists the 33 tools with search and shows the MCP client
+config to copy. The MCP server itself remains stdio JSON-RPC and binds no
+network port; install it with `cargo install taiwan-gov-data-mcp`.
+Linux desktop needs WebKitGTK 4.1 / GTK 3.
+
+v1.1.0 新增 Tauri 桌面伴隨程式（GitHub Release 的
+`taiwan-gov-data-mcp-desktop`）：可搜尋列出 33 個工具並複製 MCP 用戶端
+設定。MCP 本體仍為 stdio JSON-RPC、不綁網路埠；以
+`cargo install taiwan-gov-data-mcp` 安裝。Linux 桌面需 WebKitGTK 4.1 / GTK 3。

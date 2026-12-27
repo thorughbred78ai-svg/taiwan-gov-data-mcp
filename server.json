@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.thorughbred78ai-svg/taiwan-gov-data-mcp",
   "title": "Taiwan Government Open Data MCP",
-  "description": "Taiwan government open-data MCP server: 33 tools for water, weather, transport and agency APIs, plus read-only DuckDB SQL over local CSV/Parquet/JSON.",
+  "description": "Taiwan government open-data MCP: 33 tools + read-only DuckDB SQL over local files.",
   "version": "1.1.0",
   "repository": {
     "url": "https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp",

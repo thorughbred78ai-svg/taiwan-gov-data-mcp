@@ -22,7 +22,7 @@ This repo ships a real MCP server (single Rust binary, stdio transport), not wra
 ```bash
 git clone https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp.git
 cd taiwan-gov-data-mcp && cargo build --release
-./target/release/taiwan-gov-data-mcp --list-tools   # 確認 31 個工具
+./target/release/taiwan-gov-data-mcp --list-tools   # 確認 33 個工具
 ```
 
 Claude Desktop（`claude_desktop_config.json`）/ Cursor / VS Code 通用格式：
@@ -45,7 +45,7 @@ Claude Desktop（`claude_desktop_config.json`）/ Cursor / VS Code 通用格式�
 
 - 只查詢、不寫入的部署建議設 `GOV_MCP_READ_ONLY=1`。
 - 本機套件不在預設埠時以 `GOV_MCP_URL_<ID大寫>` 覆寫（預設只接受 localhost；遠端需 `GOV_MCP_ALLOW_REMOTE=1`）。
-- 需求：系統 `curl`（上游 HTTP 以 curl 子程序執行，與姊妹套件一致）。
+- 需求：系統 `curl`（上游 HTTP 以 curl 子程序執行，與姊妹套件一致）；DuckDB 已 bundled 進 binary，不需另裝。建議以 `GOV_MCP_DUCKDB_ALLOWED_DIRS=/your/data` 鎖定可讀目錄。
 
 ## 手動協定實測 / Manual protocol test
 
@@ -62,7 +62,7 @@ printf '%s\n%s\n%s\n%s\n' \
 
 ## 安全模型 / Security model
 
-- 唯讀優先：30/31 工具唯讀；寫入白名單＋`confirm=true`＋可全域停用；`/api/keys` 永不經 MCP 寫入。
+- 唯讀優先：32/33 工具唯讀；DuckDB 工具（`duckdb_query`/`duckdb_describe_file`）僅 SELECT/WITH 查本機 CSV/Parquet/JSON，路徑受 `GOV_MCP_DUCKDB_ALLOWED_DIRS`/`allowed_dir` 限制，URL/glob/敏感路徑拒絕，extension autoload 關閉；寫入白名單＋`confirm=true`＋可全域停用；`/api/keys` 永不經 MCP 寫入。
 - 通用 GET 路徑白名單（`/api/*`、字元限制、禁 `..`）；服務 URL 覆寫預設僅 localhost，防 SSRF 誤用。
 - 金鑰僅讀環境變數（`CWA_API_KEY`/`MOENV_API_KEY`），不儲存、不回傳；URL/header 寫入權限 600 暫存 curl 設定檔，不出現在命令列（`ps` 看不到）。
 - 不綁任何網路埠；MCP host 以子程序啟動，存取範圍即本機使用者權限。請勿把本 server 經網路 proxy 暴露到公網後仍啟用寫入工具。

@@ -55,7 +55,7 @@ def main() -> int:
     check("ping", rpc("ping")["result"] == {})
 
     tools = rpc("tools/list")["result"]["tools"]
-    check("tools/list count=31", len(tools) == 31, f"got {len(tools)}")
+    check("tools/list count=33", len(tools) == 33, f"got {len(tools)}")
     writes = [t for t in tools if not t["annotations"]["readOnlyHint"]]
     check("exactly one write tool", len(writes) == 1 and writes[0]["name"] == "gov_service_write")
     check("all tools have object schema",
@@ -73,6 +73,26 @@ def main() -> int:
         "path": "/api/subscriptions", "body": {}, "confirm": False,
     })
     check("write without confirm refused", r["isError"] is True and "NOT SENT" in r["content"][0]["text"])
+
+    # DuckDB read-only SQL: literal+params, temp CSV file, describe, rejects.
+    import tempfile
+    r = call("duckdb_query", {"sql": "SELECT ?::INTEGER + ?::INTEGER AS total", "params": [40, 2]})
+    check("duckdb_query params", r["isError"] is False and r["structuredContent"]["data"]["rows"][0]["total"] == 42)
+    with tempfile.TemporaryDirectory() as td:
+        csv_path = os.path.join(td, "stations.csv")
+        with open(csv_path, "w", encoding="utf-8") as f:
+            f.write("county,level\n桃園市,12.5\n新北市,9.0\n桃園市,20.0\n")
+        r = call("duckdb_describe_file", {"path": csv_path, "allowed_dir": td})
+        check("duckdb_describe_file", r["isError"] is False and r["structuredContent"]["data"]["row_count"] == 3)
+        r = call("duckdb_query", {
+            "sql": f"SELECT county, count(*) AS n FROM read_csv_auto('{csv_path}') GROUP BY county ORDER BY county",
+            "allowed_dir": td,
+        })
+        check("duckdb_query csv", r["isError"] is False and r["structuredContent"]["data"]["row_count"] == 2)
+    for bad_sql in ["DELETE FROM t", "SELECT * FROM read_csv_auto('https://example.com/x.csv')",
+                    "ATTACH 'x.db'", "SELECT 1; SELECT 2"]:
+        r = call("duckdb_query", {"sql": bad_sql})
+        check(f"duckdb rejects {bad_sql[:24]}", r["isError"] is True)
 
     r = call("no_such_tool")
     check("unknown tool isError", r["isError"] is True)

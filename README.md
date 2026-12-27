@@ -1,6 +1,6 @@
-# Taiwan Gov Data MCP — 31 government-data tools for your AI agent
+# Taiwan Gov Data MCP — 33 government-data tools for your AI agent
 
-> **Pain point:** AI agents cannot answer live Taiwan questions (flood levels, outages, buses, alerts). This real Rust MCP server wraps 13 local Taiwan open-data packages plus keyless central-agency APIs into **31 MCP tools** for Claude Desktop, Cursor and VS Code.
+> **Pain point:** AI agents cannot answer live Taiwan questions (flood levels, outages, buses, alerts). This real Rust MCP server wraps 13 local Taiwan open-data packages plus keyless central-agency APIs into **33 MCP tools** (incl. read-only DuckDB SQL over local CSV/Parquet/JSON) for Claude Desktop, Cursor and VS Code.
 
 **One-line install:** `git clone https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp && cd taiwan-gov-data-mcp && cargo build --release`
 
@@ -19,7 +19,7 @@
 
 ![工具清單截圖 Screenshot](docs/screenshot.png)
 
-**真正的 MCP Server**（stdio、newline-delimited JSON-RPC 2.0），不是 HTTP wrapper 說明文件。把本機台灣水資源/民生套件 API 與中央機關公開 API 包成 **31 個 MCP tools（30 唯讀＋1 寫入需確認）**，另提供 resources 與 prompts，給 Claude Desktop、Cursor、VS Code 等 MCP host 直接呼叫。
+**真正的 MCP Server**（stdio、newline-delimited JSON-RPC 2.0），不是 HTTP wrapper 說明文件。把本機台灣水資源/民生套件 API 與中央機關公開 API 包成 **33 個 MCP tools（32 唯讀＋1 寫入需確認）**，含 DuckDB 唯讀 SQL 查本機 CSV/Parquet/JSON，另提供 resources 與 prompts，給 Claude Desktop、Cursor、VS Code 等 MCP host 直接呼叫。
 
 **一行啟動 / Quick start：** `git clone https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp.git && cd taiwan-gov-data-mcp && cargo build --release`，再把 `target/release/taiwan-gov-data-mcp` 填入 MCP host 設定（見下方範例）。預編譯 binary（Linux x86_64）見 [Releases](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/releases)。需求：系統 `curl`。
 
@@ -56,7 +56,7 @@
 | `cwa_dataset` | 中央氣象署開放資料（天氣預報/氣象站/雨量站） | 需 `CWA_API_KEY` | 無金鑰 401，未設定回明確錯誤 |
 | `moenv_air_quality` | 環境部空氣品質 AQI（aqx_p_432） | 需 `MOENV_API_KEY` | 無金鑰回「api_key 不存在」 |
 
-## 工具清單（31）
+## 工具清單（33）
 
 完整參數/回傳見 [docs/API.md](docs/API.md)；協定與 host 設定見 [mcp/README.md](mcp/README.md)。
 
@@ -70,6 +70,7 @@
 - 儀表板（8925）：`dashboard_overview`、`dashboard_address`
 - 水資源資料（8901）：`water_data_reservoirs`、`water_data_river_level`
 - 中央機關：`ncdr_alerts`、`wra_iow_river_stations`、`nlsc_town_village_at`、`data_gov_tw_dataset`、`cwa_dataset`、`moenv_air_quality`
+- DuckDB 唯讀 SQL（v1.1.0，bundled、in-memory）：`duckdb_query`（僅單一 SELECT/WITH；`read_csv_auto`/`read_parquet`/`read_json_auto` 查本機 CSV/Parquet/JSON；`params` 以 `?` 參數化；`max_rows` 預設 100、上限 1000）、`duckdb_describe_file`（欄位/列數/預覽）。寫入/ATTACH/COPY/LOAD/PRAGMA、URL、glob、系統敏感路徑一律拒絕；路徑須在 `allowed_dir`/`GOV_MCP_DUCKDB_ALLOWED_DIRS` 內或為明確非敏感路徑。範例：`SELECT county, count(*) AS n FROM read_csv_auto('/data/stations.csv') GROUP BY county`
 - ⚠️ 寫入（唯一）：`gov_service_write` — `annotations.readOnlyHint=false`，必須先取得使用者確認並帶 `confirm=true`，否則不送出任何請求；僅白名單端點（訂閱/門檻/淹水感測/書籤），`/api/keys` 永不經 MCP 寫入；`GOV_MCP_READ_ONLY=1` 完全停用。
 
 每個唯讀工具標 `readOnlyHint=true, idempotentHint=true`；中央機關工具另標 `openWorldHint=true`。回傳 MCP 標準格式：`content[{type:text}]`（JSON 文字）＋ `structuredContent{source,http_status,data}`，錯誤 `isError=true`；超長回傳截斷於 60,000 字並標 `truncated`，請以 county/q/limit 縮小查詢。
@@ -103,6 +104,8 @@
 | `GOV_MCP_ALLOW_REMOTE=1` | 允許覆寫為遠端 URL（預設拒絕，防 SSRF 誤用） |
 | `GOV_MCP_READ_ONLY=1` | 完全停用寫入工具 |
 | `GOV_MCP_TIMEOUT_SECS` | 上游逾時秒數（預設 30，範圍 5–120） |
+| `GOV_MCP_DUCKDB_ALLOWED_DIRS` | DuckDB 允許讀取目錄（冒號分隔，操作者設定，優先於參數 `allowed_dir`） |
+| `GOV_MCP_DUCKDB_TIMEOUT_SECS` | DuckDB 查詢逾時秒數（預設 30，範圍 1–120，逾時中斷） |
 | `CWA_API_KEY` / `MOENV_API_KEY` | 選填，使用者自備 |
 
 ## 測試
@@ -133,7 +136,7 @@ python3 examples/mcp_client.py  # 最小 MCP client 範例
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-gov-data-mcp)](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/releases) [![Rust](https://img.shields.io/badge/Rust-stdio%20JSON--RPC-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/) [![MCP](https://img.shields.io/badge/MCP-2025--03--26-blue)](https://modelcontextprotocol.io/)
 
-A **real MCP server** (stdio, newline-delimited JSON-RPC 2.0) — not an HTTP-wrapper write-up. It exposes local Taiwan water/livelihood package APIs plus central-agency public APIs as **31 MCP tools (30 read-only + 1 confirmation-gated write)**, plus resources and prompts, for Claude Desktop, Cursor, VS Code and other MCP hosts.
+A **real MCP server** (stdio, newline-delimited JSON-RPC 2.0) — not an HTTP-wrapper write-up. It exposes local Taiwan water/livelihood package APIs plus central-agency public APIs as **33 MCP tools (32 read-only + 1 confirmation-gated write)**, plus resources and prompts, for Claude Desktop, Cursor, VS Code and other MCP hosts.
 
 **Quick start:** `git clone https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp.git && cd taiwan-gov-data-mcp && cargo build --release`, then point your MCP host at `target/release/taiwan-gov-data-mcp` (config example above). Prebuilt Linux x86_64 binary in [Releases](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/releases). Requires system `curl`.
 
@@ -147,9 +150,9 @@ Local sister packages on 127.0.0.1 (override with `GOV_MCP_URL_<ID>`): water-lev
 
 Central-agency APIs, called directly: NCDR disaster alerts, WRA IoW river/drainage levels, NLSC coordinate→town/village, and data.gov.tw dataset metadata are keyless (verified 200 on 2026-12-26); CWA weather and MOENV air quality require the user's own `CWA_API_KEY` / `MOENV_API_KEY` environment variables and return explicit errors when unset — nothing is fabricated.
 
-### Tools (31)
+### Tools (33)
 
-See [docs/API.md](docs/API.md) for parameters/returns and [mcp/README.md](mcp/README.md) for protocol/host setup. Groups: catalog/generic (`gov_services_catalog`, `gov_service_health`, `gov_service_get`), water level, outages, bus, bike, hillside, groundwater, dashboard, reservoirs/river levels, six central-agency tools, and the single write tool `gov_service_write` (`readOnlyHint=false`; requires explicit user confirmation via `confirm=true`, allowlisted endpoints only, `/api/keys` never writable, `GOV_MCP_READ_ONLY=1` disables it entirely). Read-only tools carry `readOnlyHint=true`; central tools also `openWorldHint=true`. Results use standard MCP `content` + `structuredContent{source,http_status,data}`, `isError` on failure, truncated at 60,000 chars with a `truncated` flag. Resources: `gov://services`, `gov://tools`, `gov://limitations`. Prompts: `taiwan_water_situation`, `address_impact_check`.
+See [docs/API.md](docs/API.md) for parameters/returns and [mcp/README.md](mcp/README.md) for protocol/host setup. Groups: catalog/generic (`gov_services_catalog`, `gov_service_health`, `gov_service_get`), water level, outages, bus, bike, hillside, groundwater, dashboard, reservoirs/river levels, six central-agency tools, two read-only DuckDB SQL tools (`duckdb_query` — single SELECT/WITH only over local CSV/Parquet/JSON via `read_csv_auto`/`read_parquet`/`read_json_auto`, bound `?` params, `max_rows` default 100 / hard cap 1000, path restrictions via `allowed_dir`/`GOV_MCP_DUCKDB_ALLOWED_DIRS`, URLs/globs/sensitive paths rejected; `duckdb_describe_file` — columns/row count/preview), and the single write tool `gov_service_write` (`readOnlyHint=false`; requires explicit user confirmation via `confirm=true`, allowlisted endpoints only, `/api/keys` never writable, `GOV_MCP_READ_ONLY=1` disables it entirely). Read-only tools carry `readOnlyHint=true`; central tools also `openWorldHint=true`. Results use standard MCP `content` + `structuredContent{source,http_status,data}`, `isError` on failure, truncated at 60,000 chars with a `truncated` flag. Resources: `gov://services`, `gov://tools`, `gov://limitations`. Prompts: `taiwan_water_situation`, `address_impact_check`.
 
 ### Limitations
 

@@ -2,7 +2,7 @@
 
 台灣政府開放資料 MCP Server · Creator: HHHuang · MIT · Transport: stdio JSON-RPC 2.0（newline-delimited）
 
-本文件列出全部 31 個 MCP tools 的參數與回傳。協定層（initialize/tools/list/tools/call/resources/prompts）見 [../mcp/README.md](../mcp/README.md)。
+本文件列出全部 33 個 MCP tools 的參數與回傳。協定層（initialize/tools/list/tools/call/resources/prompts）見 [../mcp/README.md](../mcp/README.md)。
 
 ## 共通回傳格式 / Common result format
 
@@ -72,6 +72,31 @@
 | `cwa_dataset` | `opendata.cwa.gov.tw/api/v1/rest/datastore/{dataset}` | `CWA_API_KEY` env | `dataset`(F-C0032-001\|O-A0001-001\|O-A0002-001),`location_name?,limit=10` | CWA JSON 原樣；未設金鑰回 isError 說明 |
 | `moenv_air_quality` | `data.moenv.gov.tw/api/v2/aqx_p_432` | `MOENV_API_KEY` env | `county?,limit=20` | 環境部 JSON 原樣；未設金鑰回 isError 說明 |
 
+### DuckDB 唯讀 SQL（v1.1.0，readOnlyHint=true，bundled、in-memory）
+
+| Tool | 參數 | 回傳 data |
+|---|---|---|
+| `duckdb_query` | `sql`（必填，單一 SELECT/WITH）、`params?` array（`?` placeholder，null/boolean/number/string，≤100）、`max_rows?` int（預設 100，硬上限 1000）、`allowed_dir?` string、`timeout_secs?` int（預設 30，1–120） | `{engine,columns[],row_count,max_rows,truncated,files[],rows[{欄位:值}],note_zh,note_en}` |
+| `duckdb_describe_file` | `path`（必填，明確本機路徑）、`allowed_dir?`、`preview_rows?` int（預設 5，0–50） | `{engine,path,format,size_bytes,columns[],row_count,preview_rows[],note_*}` |
+
+SQL 安全白名單（fail-closed）：
+
+- 僅單一敘述、首字 `SELECT`/`WITH`（WITH 須含 SELECT）；`INSERT/UPDATE/DELETE/DROP/CREATE/ALTER/ATTACH/DETACH/COPY/LOAD/INSTALL/PRAGMA/EXPORT/INTO` 等寫入/管理關鍵字拒絕（字串常值與註解先遮罩再掃描，第二敘述/分號拒絕）。
+- 檔案僅 `read_csv/read_csv_auto/csv_scan/read_parquet/parquet_scan/read_json/read_json_auto/read_json_objects/read_ndjson*` 與 `FROM 'file'`，副檔名限 `csv/tsv/parquet/json/ndjson/jsonl`（可加 `.gz/.zst`）；`read_text/read_blob/glob/getenv/*_scan`（白名單外）等危險函式拒絕，檔案函式首參數須為路徑字串常值或 `?`。
+- 路徑限制：操作者 `GOV_MCP_DUCKDB_ALLOWED_DIRS`（冒號分隔）優先，否則參數 `allowed_dir`，兩者皆無時僅明確路徑；URL（http/s3/…）、glob（`*?[{`）、`~` 展開拒絕；系統/敏感路徑（`/etc /proc /sys /dev /root /usr /var` 非 tmp、`~/.ssh ~/.config ~/.gnupg ~/.aws ~/.cargo`、`.env`/credential/secret/token/password/`*.key/*.pem/*.kdbx`）永遠拒絕；路徑 canonicalize（解 symlink）後檢查。
+- DuckDB 本身：in-memory、extension autoinstall/autoload 關閉、community/unsigned extension 關閉、無檔案引用時 `enable_external_access=false`、有檔案時 `allowed_directories` 鎖定已驗證目錄＋`lock_configuration`、`max_memory 512MB`、threads 4、逾時 interrupt 中斷。查詢不寫入任何檔案、不修改來源檔。
+- 值一律以 `params` + `?` 參數化綁定（不做字串拼接）；`$1`/dollar-quoting 不支援。保留字欄位名請用雙引號識別字（如 `"use"`）。
+
+範例 / Example：
+
+```json
+{"name":"duckdb_describe_file","arguments":{"path":"/data/stations.csv","allowed_dir":"/data"}}
+{"name":"duckdb_query","arguments":{"sql":"SELECT county, avg(level) AS avg_level FROM read_csv_auto('/data/stations.csv') WHERE county = ? GROUP BY county","params":["桃園市"],"max_rows":100,"allowed_dir":"/data"}}
+{"name":"duckdb_query","arguments":{"sql":"SELECT * FROM read_parquet(?) LIMIT 10","params":["/data/rain.parquet"]}}
+```
+
+English: read-only DuckDB (bundled, in-memory). Single SELECT/WITH only; write/admin keywords, dangerous functions, URLs, globs and sensitive paths are rejected. Local CSV/Parquet/JSON under `GOV_MCP_DUCKDB_ALLOWED_DIRS` / `allowed_dir` / an explicit non-sensitive path. Bound `?` params, `max_rows` default 100 (hard cap 1000, `truncated` flag), memory/thread/timeout caps. Queries never write files or modify sources.
+
 ### ⚠️ 寫入工具（唯一，readOnlyHint=false）
 
 | Tool | 參數 | 行為 |
@@ -87,4 +112,4 @@ Agent 使用規範：呼叫寫入前，先把 service/method/path/body 完整呈
 
 ## 環境變數 / Environment
 
-`GOV_MCP_URL_<ID>`、`GOV_MCP_ALLOW_REMOTE=1`、`GOV_MCP_READ_ONLY=1`、`GOV_MCP_TIMEOUT_SECS`（預設 30）、`CWA_API_KEY`、`MOENV_API_KEY`。金鑰不儲存、不回傳，經權限 600 curl 設定檔傳遞。
+`GOV_MCP_URL_<ID>`、`GOV_MCP_ALLOW_REMOTE=1`、`GOV_MCP_READ_ONLY=1`、`GOV_MCP_TIMEOUT_SECS`（預設 30）、`GOV_MCP_DUCKDB_ALLOWED_DIRS`（冒號分隔）、`GOV_MCP_DUCKDB_TIMEOUT_SECS`（預設 30）、`CWA_API_KEY`、`MOENV_API_KEY`。金鑰不儲存、不回傳，經權限 600 curl 設定檔傳遞。

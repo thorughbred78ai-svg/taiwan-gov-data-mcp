@@ -5,12 +5,14 @@
 //! over stdio 提供 initialize / ping / tools/list / tools/call /
 //! resources/list / resources/read / prompts/list / prompts/get。
 //!
-//! 工具整合兩類來源：
+//! 工具整合三類來源：
 //! 1. 本機姊妹套件 API（127.0.0.1，預設埠見 services()，可用環境變數覆寫）
 //! 2. 中央機關公開 API（NCDR、水利署 IoW、國土測繪中心 NLSC、
 //!    政府資料開放平臺 data.gov.tw；CWA / 環境部需使用者自備金鑰環境變數）
+//! 3. 本機 DuckDB 唯讀 SQL（v1.1.0，bundled、in-memory）：SELECT/WITH
+//!    白名單查詢本機 CSV/Parquet/JSON，路徑限制與參數化見 duckdb_sql.rs
 //!
-//! 唯讀優先：31 個工具中 30 個唯讀（annotations.readOnlyHint=true）；
+//! 唯讀優先：33 個工具中 32 個唯讀（annotations.readOnlyHint=true）；
 //! 唯一寫入工具 gov_service_write 標示 readOnlyHint=false，
 //! 且呼叫時必須帶 confirm=true，否則不送出任何請求。
 //! GOV_MCP_READ_ONLY=1 可完全停用寫入。
@@ -22,6 +24,8 @@
 #[cfg(feature = "mimalloc")]
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
+mod duckdb_sql;
 
 use serde_json::{json, Map, Value};
 use std::io::{BufRead, Read, Write};
@@ -292,6 +296,32 @@ fn tool_error(message: &str) -> Value {
         "structuredContent": {"error": message},
         "isError": true,
     })
+}
+
+/// DuckDB 等本機計算工具的回傳：structuredContent{source,data}。
+fn local_tool_result(source: &str, result: Result<Value, String>) -> Value {
+    match result {
+        Ok(data) => {
+            let wrapper = json!({"source": source, "data": data});
+            let text = serde_json::to_string_pretty(&wrapper).unwrap_or_default();
+            let (text, truncated) = truncate_chars(&text, MAX_TEXT_CHARS);
+            let text = if truncated {
+                format!("{text}\n...[truncated at {MAX_TEXT_CHARS} chars; narrow the query / 請縮小查詢]")
+            } else {
+                text
+            };
+            json!({
+                "content": [{"type": "text", "text": text}],
+                "structuredContent": if truncated {
+                    json!({"source": source, "truncated": true})
+                } else {
+                    wrapper
+                },
+                "isError": false,
+            })
+        }
+        Err(e) => tool_error(&e),
+    }
 }
 
 fn local_get(service_id: &str, path: &str, pairs: Vec<(String, String)>) -> Value {
@@ -769,6 +799,22 @@ fn tools_list() -> Vec<Value> {
         tool("moenv_air_quality", "環境部空氣品質 AQI / MOENV air quality",
             "中央：環境部空氣品質指標 AQI（aqx_p_432，需使用者自備 MOENV_API_KEY 環境變數）。Central: MOENV AQI; requires user's own MOENV_API_KEY env. Read-only.",
             schema(vec![("county", county()), ("limit", limit_prop(20, 200))], &[]), true, true),
+        tool("duckdb_query", "DuckDB 唯讀 SQL 查詢 / DuckDB read-only SQL query",
+            "本機 DuckDB（bundled、in-memory）唯讀 SQL：僅單一 SELECT/WITH，寫入/ATTACH/COPY/LOAD/PRAGMA 等一律拒絕。可查本機 CSV/Parquet/JSON：FROM read_csv_auto('/path/file.csv') / read_parquet(...) / read_json_auto(...) 或 FROM '/path/file.parquet'。路徑須在 allowed_dir（或操作者 GOV_MCP_DUCKDB_ALLOWED_DIRS）內，或為明確非敏感路徑；URL/glob/系統敏感路徑拒絕。params 以 ? placeholder 參數化綁定；max_rows 預設 100、上限 1000，超過標 truncated。Read-only DuckDB SQL over local CSV/Parquet/JSON files; single SELECT/WITH only, bound ? params, hard row cap. Read-only.",
+            schema(vec![
+                ("sql", prop("string", "單一 SELECT/WITH SQL，如 SELECT county, count(*) AS n FROM read_csv_auto('/data/stations.csv') GROUP BY county / single SELECT/WITH statement")),
+                ("params", json!({"type": "array", "description": "? placeholder 參數（null/boolean/number/string）/ bound parameters for ? placeholders", "items": {"type": ["null", "boolean", "number", "string"]}, "maxItems": 100})),
+                ("max_rows", json!({"type": "integer", "minimum": 1, "maximum": 1000, "default": 100, "description": "回傳列數上限（硬上限 1000）/ max rows returned (hard cap 1000)"})),
+                ("allowed_dir", prop("string", "允許讀取檔案的目錄（選填；操作者 GOV_MCP_DUCKDB_ALLOWED_DIRS 優先）/ directory file paths must stay under")),
+                ("timeout_secs", json!({"type": "integer", "minimum": 1, "maximum": 120, "default": 30, "description": "查詢逾時秒數，逾時中斷 / query timeout seconds"})),
+            ], &["sql"]), true, false),
+        tool("duckdb_describe_file", "DuckDB 描述本機資料檔 / DuckDB describe local data file",
+            "唯讀描述本機 CSV/TSV/Parquet/JSON/NDJSON 檔：欄位、列數、大小與前幾列預覽，先看結構再用 duckdb_query 查詢。路徑限制同 duckdb_query（allowed_dir/明確非敏感路徑，URL/glob/敏感路徑拒絕）。Describe a local CSV/Parquet/JSON file (columns, row count, preview) before querying it. Read-only.",
+            schema(vec![
+                ("path", prop("string", "本機檔案明確路徑，如 /data/stations.csv / explicit local file path")),
+                ("allowed_dir", prop("string", "允許讀取的目錄（選填）/ directory the path must stay under")),
+                ("preview_rows", json!({"type": "integer", "minimum": 0, "maximum": 50, "default": 5, "description": "預覽列數 / preview rows"})),
+            ], &["path"]), true, false),
         tool("gov_service_write", "⚠️ 寫入本機服務（需確認）/ WRITE to local service (confirmation required)",
             "WRITE — 唯一寫入工具：對 dashboard(8925)/water_level(8917) 的訂閱/門檻/淹水感測/書籤端點 POST 或 DELETE。必須先取得使用者明確確認並帶 confirm=true，否則不送出任何請求；GOV_MCP_READ_ONLY=1 時完全停用。金鑰寫入端點（/api/keys）不在白名單。The only write tool; requires explicit user confirmation via confirm=true, otherwise nothing is sent.",
             schema(vec![
@@ -1055,6 +1101,10 @@ fn call_tool(name: &str, args: &Value) -> Value {
         "data_gov_tw_dataset" => data_gov_tw_dataset(args),
         "cwa_dataset" => cwa_dataset(args),
         "moenv_air_quality" => moenv_air_quality(args),
+        "duckdb_query" => local_tool_result("duckdb_query (local, read-only)", duckdb_sql::duckdb_query(args)),
+        "duckdb_describe_file" => {
+            local_tool_result("duckdb_describe_file (local, read-only)", duckdb_sql::duckdb_describe_file(args))
+        }
         "gov_service_write" => write_tool(args),
         _ => tool_error(&format!("unknown tool: {name}")),
     }
@@ -1096,17 +1146,18 @@ const LIMITATIONS_MD: &str = "\
 - 本 MCP 為非官方整合工具；防災/停水停電/交通決策以主管機關最新公告為準，緊急狀況撥打 119。\n\
 - 水位示範門檻非官方警戒；「無法判讀」(unknown) 不代表安全；查無警戒/停水停電不代表沒有。\n\
 - 本機服務未啟動或上游失敗時回明確錯誤，不假造資料。\n\
-- 唯讀優先：30/31 工具唯讀；唯一寫入工具 gov_service_write 需 confirm=true，\
+- 唯讀優先：32/33 工具唯讀；唯一寫入工具 gov_service_write 需 confirm=true，\
 GOV_MCP_READ_ONLY=1 可完全停用；/api/keys 永不經 MCP 寫入。\n\
 - 金鑰只讀環境變數（CWA_API_KEY / MOENV_API_KEY），不儲存、不回傳；\
 經權限 600 的 curl 設定檔傳遞，不出現在命令列。\n\
 - 服務 URL 覆寫預設只接受 localhost（GOV_MCP_ALLOW_REMOTE=1 才允許遠端）。\n\
+- DuckDB 工具唯讀：僅 SELECT/WITH、本機 CSV/Parquet/JSON、路徑限制（GOV_MCP_DUCKDB_ALLOWED_DIRS/allowed_dir/明確非敏感路徑），URL/glob/敏感路徑拒絕。\n\
 - AI 輸出須經專業判斷，不得作為行政處分或正式警戒之唯一依據。\n\n\
 Unofficial integration. Follow official announcements; call 119 in an emergency. \
 Demo thresholds are not official warnings; unknown/no-match never means safe. \
-Offline services return explicit errors, never fabricated data. 30/31 tools are \
+Offline services return explicit errors, never fabricated data. 32/33 tools are \
 read-only; the single write tool requires confirm=true. Keys come only from \
-environment variables and are never stored or echoed.\n";
+environment variables and are never stored or echoed. DuckDB tools are read-only SELECT/WITH over local CSV/Parquet/JSON under path restrictions; URLs, globs and sensitive paths are rejected.\n";
 
 fn prompts_list() -> Value {
     json!({"prompts": [
@@ -1185,7 +1236,7 @@ fn handle_message(msg: &Value) -> Option<Value> {
                     "title": "台灣政府開放資料 MCP / Taiwan Gov Data MCP",
                     "version": VERSION,
                 },
-                "instructions": "台灣政府開放資料 MCP：整合本機水資源/民生套件 API（水位8917、停水停電8920、公車8921、自行車8922、山坡地8923、地下水8908、儀表板8925等）與中央機關公開 API（NCDR/水利署IoW/NLSC/data.gov.tw 免金鑰；CWA/環境部需自備金鑰環境變數）。30/31 工具唯讀；唯一寫入工具 gov_service_write 必須先取得使用者確認並帶 confirm=true。無法判讀/查無不代表安全；服務離線回錯誤、不假造。Read-only first; the single write tool requires confirm=true after explicit user confirmation. Unknown/no-match never means safe.",
+                "instructions": "台灣政府開放資料 MCP：整合本機水資源/民生套件 API（水位8917、停水停電8920、公車8921、自行車8922、山坡地8923、地下水8908、儀表板8925等）與中央機關公開 API（NCDR/水利署IoW/NLSC/data.gov.tw 免金鑰；CWA/環境部需自備金鑰環境變數）。另有 DuckDB 唯讀 SQL 工具（duckdb_query/duckdb_describe_file，僅 SELECT/WITH 查本機 CSV/Parquet/JSON，路徑受限）。32/33 工具唯讀；唯一寫入工具 gov_service_write 必須先取得使用者確認並帶 confirm=true。無法判讀/查無不代表安全；服務離線回錯誤、不假造。Read-only first; the single write tool requires confirm=true after explicit user confirmation. Unknown/no-match never means safe.",
             }))
         }
         "ping" => Ok(json!({})),
@@ -1241,8 +1292,11 @@ fn main() {
                  initialize / ping / tools/list / tools/call / resources/* / prompts/*\n\n\
                  Env: GOV_MCP_URL_<SERVICE> override local service URL (localhost only by default),\n\
                       GOV_MCP_ALLOW_REMOTE=1, GOV_MCP_READ_ONLY=1, GOV_MCP_TIMEOUT_SECS=30,\n\
+                      GOV_MCP_DUCKDB_ALLOWED_DIRS=/data:/more (restrict DuckDB file reads),\n\
+                      GOV_MCP_DUCKDB_TIMEOUT_SECS=30,\n\
                       CWA_API_KEY, MOENV_API_KEY (optional, user-supplied, never stored)\n\
-                 Requires: system curl."
+                 DuckDB is bundled (read-only SELECT/WITH over local CSV/Parquet/JSON).\n\
+                 Requires: system curl for HTTP tools."
             );
             return;
         }
@@ -1312,7 +1366,7 @@ mod tests {
     #[test]
     fn tools_count_and_write_annotation() {
         let tools = tools_list();
-        assert_eq!(tools.len(), 31);
+        assert_eq!(tools.len(), 33);
         let writes: Vec<&Value> = tools
             .iter()
             .filter(|t| t["annotations"]["readOnlyHint"] == json!(false))

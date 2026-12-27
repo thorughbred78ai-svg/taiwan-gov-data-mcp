@@ -15,6 +15,7 @@
 - `modelcontextprotocol.io`
 - `opendata.cwa.gov.tw`
 - `www.rust-lang.org`
+- DuckDB 工具只在本機唯讀查詢使用者指定的 CSV/Parquet/JSON 檔，不上傳、不寫入；路徑限制與敏感路徑拒絕見 docs/API.md。請勿查詢含個人資料的檔案後把結果貼到公開場合。
 - 匯入檔案時請勿含個人資料；範例資料為合成/公開資料。重要決策請依主管機關與專業判斷。
 
 ## English
@@ -32,4 +33,5 @@
 - `modelcontextprotocol.io`
 - `opendata.cwa.gov.tw`
 - `www.rust-lang.org`
+- DuckDB tools query only user-specified local CSV/Parquet/JSON files, read-only, with no upload or writes; see docs/API.md for path restrictions.
 - Do not import files containing personal data; sample data is synthetic/public. Rely on competent authorities and professional judgement for important decisions.

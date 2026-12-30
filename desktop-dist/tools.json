@@ -20,6 +20,139 @@
    "type": "object"
   },
   "name": "gov_services_catalog",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "本機服務目錄 / Local services catalog"
  },
  {
@@ -49,7 +182,8 @@
       "bus",
       "bike",
       "hillside",
-      "dashboard"
+      "dashboard",
+      "water_hub"
      ],
      "type": "string"
     }
@@ -60,6 +194,139 @@
    "type": "object"
   },
   "name": "gov_service_health",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "服務健康檢查 / Service health"
  },
  {
@@ -104,7 +371,8 @@
       "bus",
       "bike",
       "hillside",
-      "dashboard"
+      "dashboard",
+      "water_hub"
      ],
      "type": "string"
     }
@@ -116,6 +384,139 @@
    "type": "object"
   },
   "name": "gov_service_get",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "通用唯讀 GET / Generic read-only GET"
  },
  {
@@ -134,6 +535,139 @@
    "type": "object"
   },
   "name": "water_level_dashboard",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "水位警戒儀表板 / Water-level dashboard"
  },
  {
@@ -172,6 +706,139 @@
    "type": "object"
   },
   "name": "water_level_stations",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "水位測站分級 / Water-level stations"
  },
  {
@@ -202,6 +869,139 @@
    "type": "object"
   },
   "name": "water_level_warnings",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "水位警戒清單 / Water-level warnings"
  },
  {
@@ -259,6 +1059,139 @@
    "type": "object"
   },
   "name": "utility_outages",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "停水停電公告 / Utility outages"
  },
  {
@@ -290,6 +1223,139 @@
    "type": "object"
   },
   "name": "utility_address_check",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "地址停水停電比對 / Address outage check"
  },
  {
@@ -324,6 +1390,139 @@
    "type": "object"
   },
   "name": "bus_routes",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "公車路線 / Bus routes"
  },
  {
@@ -358,6 +1557,139 @@
    "type": "object"
   },
   "name": "bus_stops",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "公車站牌 / Bus stops"
  },
  {
@@ -399,6 +1731,139 @@
    "type": "object"
   },
   "name": "bus_nearby",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "附近公車站牌與 ETA / Nearby bus stops & ETA"
  },
  {
@@ -433,6 +1898,139 @@
    "type": "object"
   },
   "name": "bus_realtime",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "公車即時位置 / Realtime bus positions"
  },
  {
@@ -479,6 +2077,139 @@
    "type": "object"
   },
   "name": "bike_stations",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "公共自行車站點 / Bike-share stations"
  },
  {
@@ -526,6 +2257,139 @@
    "type": "object"
   },
   "name": "bike_nearby",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "附近自行車站點 / Nearby bike stations"
  },
  {
@@ -549,6 +2413,139 @@
    "type": "object"
   },
   "name": "bike_summary",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "自行車站點彙總 / Bike summary"
  },
  {
@@ -567,6 +2564,139 @@
    "type": "object"
   },
   "name": "hillside_summary",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "山坡地總覽 / Hillside summary"
  },
  {
@@ -585,6 +2715,139 @@
    "type": "object"
   },
   "name": "hillside_alerts",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "土石流即時警戒 / Debris-flow alerts"
  },
  {
@@ -619,6 +2882,139 @@
    "type": "object"
   },
   "name": "hillside_debris",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "土石流潛勢溪流 / Debris-flow streams"
  },
  {
@@ -653,6 +3049,139 @@
    "type": "object"
   },
   "name": "groundwater_realtime",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "地下水即時水位 / Groundwater realtime"
  },
  {
@@ -695,6 +3224,139 @@
    "type": "object"
   },
   "name": "groundwater_wells",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "地下水觀測井 / Groundwater wells"
  },
  {
@@ -726,6 +3388,139 @@
    "type": "object"
   },
   "name": "dashboard_overview",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "跨套件儀表板彙總 / Cross-package dashboard"
  },
  {
@@ -757,6 +3552,139 @@
    "type": "object"
   },
   "name": "dashboard_address",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "地址一鍵查詢 / Address one-stop check"
  },
  {
@@ -787,6 +3715,139 @@
    "type": "object"
   },
   "name": "water_data_reservoirs",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "水庫水情 / Reservoir status"
  },
  {
@@ -821,6 +3882,139 @@
    "type": "object"
   },
   "name": "water_data_river_level",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "河川水位站（水資源資料）/ River level stations"
  },
  {
@@ -851,6 +4045,139 @@
    "type": "object"
   },
   "name": "ncdr_alerts",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "NCDR 即時防災警戒 / NCDR disaster alerts"
  },
  {
@@ -885,6 +4212,139 @@
    "type": "object"
   },
   "name": "wra_iow_river_stations",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "水利署 IoW 水位站直連 / WRA IoW stations (direct)"
  },
  {
@@ -915,6 +4375,139 @@
    "type": "object"
   },
   "name": "nlsc_town_village_at",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "NLSC 座標查鄉鎮村里 / NLSC town/village lookup"
  },
  {
@@ -940,6 +4533,139 @@
    "type": "object"
   },
   "name": "data_gov_tw_dataset",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "政府資料開放平臺資料集 / data.gov.tw dataset metadata"
  },
  {
@@ -976,6 +4702,139 @@
    "type": "object"
   },
   "name": "cwa_dataset",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "氣象署開放資料 / CWA open data"
  },
  {
@@ -1006,7 +4865,785 @@
    "type": "object"
   },
   "name": "moenv_air_quality",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "環境部空氣品質 AQI / MOENV air quality"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "統一收集器目錄 / Unified collector catalog"
+  },
+  "description": "台灣統一水資源圖台（8936）統一收集器契約（tw-collector/1）：schema、證據種類（實測/衛星/模型/登錄/統計/cannot_judge）、宣告來源目錄（含衛星缺口 cannot_judge，不假造）與即時來源狀態，每來源含 datum/unit/quality。Unified collector contract from taiwan-water-hub: schema, evidence kinds, declared source catalog (satellite gap = cannot_judge, never fabricated) and runtime source status with datum/unit/quality. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "water_hub_catalog",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
+  "title": "統一收集器目錄 / Unified collector catalog"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "水資源來源目錄 / Water source catalog"
+  },
+  "description": "水資源圖台（8936）16 類＋水利署來源即時狀態（live/snapshot/cannot_judge），每來源含證據標示、datum、unit、quality 與官方連結。Runtime water source status with evidence/datum/unit/quality per source. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "water_hub_sources",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
+  "title": "水資源來源目錄 / Water source catalog"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "水資源統一點位 / Unified water points"
+  },
+  "description": "水資源圖台（8936）統一點位：每筆含 evidence（實測/衛星/模型/登錄/統計/cannot_judge）、datum（水平/垂直基準）、unit_meta（單位）與 quality（ok/degraded/cannot_judge、flags、跨站可比性）。值缺失一律 cannot_judge；河川/地下水各站基準與單位不一不可直接比較。Unified points; every record carries evidence/datum/unit_meta/quality; missing values are cannot_judge; river/groundwater datums and units vary by station and are not directly comparable. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "category": {
+     "description": "類別，如 reservoir/river/groundwater/effluent/sewer/tap_plant/all / category",
+     "type": "string"
+    },
+    "county": {
+     "description": "縣市名，如 桃園市 / county name, e.g. 桃園市",
+     "type": "string"
+    },
+    "district": {
+     "description": "行政區 / district",
+     "type": "string"
+    },
+    "limit": {
+     "default": 100,
+     "description": "回傳筆數上限 / max rows returned",
+     "maximum": 1000,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "q": {
+     "description": "關鍵字 / keyword",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "water_hub_points",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
+  "title": "水資源統一點位 / Unified water points"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "PMTiles 封存資訊 / PMTiles archive info"
+  },
+  "description": "查旗艦服務（geosecure 8937/water_hub 8936/gis_ai 8931）的 PMTiles v3 單檔封存：Range 探測 127-byte header 驗證 magic，回下載 URL。無幾何/超上限上游回 cannot_judge，絕不回空檔；查無不代表安全。Probe a flagship PMTiles v3 archive header via Range and return its URL. Read-only.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "collection": {
+     "description": "collection id，如 demo-stations/reservoir（gis_ai 必填圖層 id）",
+     "type": "string"
+    },
+    "max_zoom": {
+     "default": 10,
+     "maximum": 14,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "service": {
+     "description": "geosecure|water_hub|gis_ai",
+     "type": "string"
+    }
+   },
+   "required": [
+    "service"
+   ],
+   "type": "object"
+  },
+  "name": "pmtiles_archive_info",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
+  "title": "PMTiles 封存資訊 / PMTiles archive info"
  },
  {
   "annotations": {
@@ -1062,6 +5699,139 @@
    "type": "object"
   },
   "name": "duckdb_query",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "DuckDB 唯讀 SQL 查詢 / DuckDB read-only SQL query"
  },
  {
@@ -1098,6 +5868,139 @@
    "type": "object"
   },
   "name": "duckdb_describe_file",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "DuckDB 描述本機資料檔 / DuckDB describe local data file"
  },
  {
@@ -1150,6 +6053,139 @@
    "type": "object"
   },
   "name": "gov_service_write",
+  "outputSchema": {
+   "properties": {
+    "collector": {
+     "description": "Unified collector labels (tw-collector/1): evidence/datum/unit/quality. / 統一收集器標示：證據/基準/單位/品質。",
+     "properties": {
+      "datum": {
+       "properties": {
+        "horizontal": {
+         "type": "string"
+        },
+        "vertical_or_reference": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizontal",
+        "vertical_or_reference"
+       ],
+       "type": "object"
+      },
+      "evidence": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "observed",
+          "satellite",
+          "model",
+          "registry",
+          "statistics",
+          "mixed",
+          "local_file",
+          "cannot_judge"
+         ],
+         "type": "string"
+        },
+        "label_en": {
+         "type": "string"
+        },
+        "label_zh": {
+         "type": "string"
+        },
+        "underlying_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "kind",
+        "label_zh",
+        "label_en"
+       ],
+       "type": "object"
+      },
+      "quality": {
+       "properties": {
+        "comparable_across_stations": {
+         "type": "boolean"
+        },
+        "flags": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "status": {
+         "enum": [
+          "ok",
+          "degraded",
+          "cannot_judge"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "status",
+        "flags",
+        "comparable_across_stations"
+       ],
+       "type": "object"
+      },
+      "schema": {
+       "const": "tw-collector/1",
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "unit": {
+       "properties": {
+        "stated": {
+         "type": "boolean"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "symbol",
+        "stated"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "schema",
+      "tool",
+      "evidence",
+      "datum",
+      "unit",
+      "quality"
+     ],
+     "type": "object"
+    },
+    "data": {
+     "description": "Upstream payload as published. / 上游原始回傳。"
+    },
+    "error": {
+     "type": "string"
+    },
+    "http_status": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "collector"
+   ],
+   "type": "object"
+  },
   "title": "⚠️ 寫入本機服務（需確認）/ WRITE to local service (confirmation required)"
  }
 ]

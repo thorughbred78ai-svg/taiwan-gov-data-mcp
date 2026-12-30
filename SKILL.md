@@ -1,6 +1,6 @@
 ---
 name: taiwan-gov-data-mcp
-description: "Taiwan government open-data MCP server (real stdio JSON-RPC server, 33 tools: 32 read-only + 1 confirmation-gated write, incl. read-only DuckDB SQL over local CSV/Parquet/JSON) integrating local Taiwan water/livelihood package APIs (water level 8917, utility outage 8920, bus 8921, bike 8922, hillside 8923, groundwater 8908, dashboard 8925) and central-agency public APIs (NCDR, WRA IoW, NLSC, data.gov.tw keyless; CWA/MOENV with user's own key env). 使用者要透過 MCP 查台灣水位警戒、停水停電、公車、自行車、土石流警戒、地下水、水庫、NCDR防災警戒、座標查鄉鎮村里、政府資料集詮釋資料、天氣或空氣品質時。Use for Taiwan water levels, outages, bus/bike, debris-flow alerts, groundwater, reservoirs, disaster alerts, geocoding to town/village, dataset metadata, weather or AQI via MCP."
+description: "Taiwan government open-data MCP server (real stdio JSON-RPC server, 37 tools: 36 read-only + 1 confirmation-gated write, incl. read-only DuckDB SQL over local CSV/Parquet/JSON) integrating local Taiwan water/livelihood package APIs (water level 8917, utility outage 8920, bus 8921, bike 8922, hillside 8923, groundwater 8908, dashboard 8925) and central-agency public APIs (NCDR, WRA IoW, NLSC, data.gov.tw keyless; CWA/MOENV with user's own key env). 使用者要透過 MCP 查台灣水位警戒、停水停電、公車、自行車、土石流警戒、地下水、水庫、NCDR防災警戒、座標查鄉鎮村里、政府資料集詮釋資料、天氣或空氣品質時。Use for Taiwan water levels, outages, bus/bike, debris-flow alerts, groundwater, reservoirs, disaster alerts, geocoding to town/village, dataset metadata, weather or AQI via MCP."
 ---
 
 # 台灣政府開放資料 MCP Server（taiwan-gov-data-mcp）
@@ -9,7 +9,7 @@ description: "Taiwan government open-data MCP server (real stdio JSON-RPC server
 
 ## 用途與觸發時機 / Purpose & when to use
 
-真正的 MCP server（stdio JSON-RPC），33 tools（32 唯讀＋1 寫入需確認），含 DuckDB 唯讀 SQL 查本機 CSV/Parquet/JSON＋resources＋prompts。整合本機套件（水位 8917/停水停電 8920/公車 8921/自行車 8922/山坡地 8923/地下水 8908/儀表板 8925/水資源資料 8901 等）與中央機關公開 API（NCDR/水利署 IoW/NLSC/data.gov.tw 免金鑰；CWA/環境部需自備金鑰環境變數）。
+真正的 MCP server（stdio JSON-RPC），37 tools（36 唯讀＋1 寫入需確認），含 DuckDB 唯讀 SQL 查本機 CSV/Parquet/JSON＋resources＋prompts。每個回傳含 structuredContent.collector 證據/datum/unit/quality 標示（tw-collector/1，衛星無來源明示 cannot_judge）；water_hub_* 直連水資源圖台 8936 統一收集器。整合本機套件（水位 8917/停水停電 8920/公車 8921/自行車 8922/山坡地 8923/地下水 8908/儀表板 8925/水資源資料 8901 等）與中央機關公開 API（NCDR/水利署 IoW/NLSC/data.gov.tw 免金鑰；CWA/環境部需自備金鑰環境變數）。
 
 觸發：使用者要查台灣水位警戒、停水停電、公車/自行車、土石流警戒、地下水、水庫水情、NCDR 警戒、座標所在鄉鎮村里、data.gov.tw 資料集、天氣預報、空氣品質，或要把這些資料接進 MCP host。
 
@@ -18,7 +18,7 @@ description: "Taiwan government open-data MCP server (real stdio JSON-RPC server
 ```bash
 git clone https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp.git
 cd taiwan-gov-data-mcp && cargo build --release
-./target/release/taiwan-gov-data-mcp --list-tools   # 33 tools
+./target/release/taiwan-gov-data-mcp --list-tools   # 37 tools
 python3 tests/mcp_stdio.py                          # 協定實測
 ```
 

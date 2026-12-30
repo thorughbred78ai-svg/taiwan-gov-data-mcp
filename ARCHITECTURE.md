@@ -1,4 +1,4 @@
-# Architecture — Taiwan Gov Data MCP — 33 government-data tools for your AI agent
+# Architecture — Taiwan Gov Data MCP — 37 government-data tools for your AI agent
 
 ## Overview
 Public MIT service/tool (`taiwan-gov-data-mcp`), bilingual zh-TW/English, local-first.

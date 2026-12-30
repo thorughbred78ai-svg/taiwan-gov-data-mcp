@@ -55,7 +55,7 @@ def main() -> int:
     check("ping", rpc("ping")["result"] == {})
 
     tools = rpc("tools/list")["result"]["tools"]
-    check("tools/list count=33", len(tools) == 33, f"got {len(tools)}")
+    check("tools/list count=37", len(tools) == 37, f"got {len(tools)}")
     writes = [t for t in tools if not t["annotations"]["readOnlyHint"]]
     check("exactly one write tool", len(writes) == 1 and writes[0]["name"] == "gov_service_write")
     check("all tools have object schema",
@@ -65,7 +65,7 @@ def main() -> int:
         return rpc("tools/call", {"name": name, "arguments": args or {}})["result"]
 
     r = call("gov_services_catalog")
-    check("catalog ok", r["isError"] is False and len(r["structuredContent"]["data"]["services"]) == 13)
+    check("catalog ok", r["isError"] is False and len(r["structuredContent"]["data"]["services"]) == 14)
 
     # Write without confirmation must be refused without sending anything.
     r = call("gov_service_write", {
@@ -94,8 +94,32 @@ def main() -> int:
         r = call("duckdb_query", {"sql": bad_sql})
         check(f"duckdb rejects {bad_sql[:24]}", r["isError"] is True)
 
+    check("all tools declare collector outputSchema",
+          all(t.get("outputSchema", {}).get("properties", {}).get("collector", {})
+              .get("properties", {}).get("schema", {}).get("const") == "tw-collector/1"
+              for t in tools))
+    r = call("gov_services_catalog")
+    col = r["structuredContent"].get("collector", {})
+    check("catalog collector labels", col.get("schema") == "tw-collector/1"
+          and col.get("evidence", {}).get("kind") == "registry"
+          and "datum" in col and "unit" in col and "quality" in col, str(col)[:160])
+    r = call("water_hub_catalog")
+    col = r["structuredContent"].get("collector", {})
+    ok = r["isError"] is False
+    print(("PASS" if ok else "WARN"), "live water_hub_catalog",
+          "" if ok else r["content"][0]["text"][:160])
+    if STRICT and not ok:
+        FAILURES.append("live water_hub_catalog")
+    if ok:
+        cat = r["structuredContent"]["data"]["catalog"]
+        sat = [c for c in cat if c["category"] == "satellite"]
+        check("satellite declared cannot_judge",
+              bool(sat) and sat[0]["declared_status"] == "cannot_judge"
+              and sat[0]["evidence"]["underlying_kind"] == "satellite")
     r = call("no_such_tool")
     check("unknown tool isError", r["isError"] is True)
+    check("failed call collector cannot_judge",
+          r["structuredContent"].get("collector", {}).get("quality", {}).get("status") == "cannot_judge")
 
     live = [
         ("water_level_dashboard", {}),
@@ -115,7 +139,7 @@ def main() -> int:
             FAILURES.append(f"live {name}")
 
     res = rpc("resources/list")["result"]["resources"]
-    check("resources/list=3", len(res) == 3)
+    check("resources/list=4", len(res) == 4)
     read = rpc("resources/read", {"uri": "gov://limitations"})["result"]
     check("resources/read limitations", "unknown" in read["contents"][0]["text"])
     prompts = rpc("prompts/list")["result"]["prompts"]

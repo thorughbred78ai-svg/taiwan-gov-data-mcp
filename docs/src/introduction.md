@@ -1,11 +1,11 @@
 # Taiwan Gov Data MCP
 
 台灣政府開放資料 MCP Server（stdio、newline-delimited JSON-RPC 2.0）：
-把本機台灣水資源/民生套件 API 與中央機關公開 API 包成 33 個 MCP tools
-（32 唯讀＋1 寫入需確認），含 DuckDB 唯讀 SQL 查本機 CSV/Parquet/JSON，
+把本機台灣水資源/民生套件 API 與中央機關公開 API 包成 37 個 MCP tools
+（36 唯讀＋1 寫入需確認），含 DuckDB 唯讀 SQL 查本機 CSV/Parquet/JSON，
 供 Claude Desktop、Cursor、VS Code 等 MCP host 呼叫。
 
-Taiwan Gov Data MCP server (stdio JSON-RPC 2.0): 33 MCP tools wrapping
+Taiwan Gov Data MCP server (stdio JSON-RPC 2.0): 37 MCP tools wrapping
 local Taiwan open-data packages and keyless central-agency APIs, incl.
 read-only DuckDB SQL over local CSV/Parquet/JSON.
 

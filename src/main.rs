@@ -12,7 +12,13 @@
 //! 3. 本機 DuckDB 唯讀 SQL（v1.1.0，bundled、in-memory）：SELECT/WITH
 //!    白名單查詢本機 CSV/Parquet/JSON，路徑限制與參數化見 duckdb_sql.rs
 //!
-//! 唯讀優先：33 個工具中 32 個唯讀（annotations.readOnlyHint=true）；
+//! 統一收集器（tw-collector/1，src/collector.rs）：每個工具回傳
+//! structuredContent.collector 證據（實測/衛星/模型/登錄/統計/
+//! 混合/無法判讀）/datum/unit/quality 欄位並宣告 outputSchema；
+//! 衛星目前無來源，明示 cannot_judge 不假造。water_hub_* 工具
+//! 直連 taiwan-water-hub（8936）統一收集器目錄/來源/點位。
+//!
+//! 唯讀優先：37 個工具中 35 個唯讀（annotations.readOnlyHint=true）；
 //! 唯一寫入工具 gov_service_write 標示 readOnlyHint=false，
 //! 且呼叫時必須帶 confirm=true，否則不送出任何請求。
 //! GOV_MCP_READ_ONLY=1 可完全停用寫入。
@@ -24,6 +30,7 @@
 #[cfg(feature = "mimalloc")]
 service_core::define_global_allocator!();
 
+mod collector;
 mod duckdb_sql;
 
 use serde_json::{json, Map, Value};
@@ -61,6 +68,7 @@ fn services() -> Vec<Service> {
         Service { id: "bike", name_zh: "台灣公共自行車", name_en: "Taiwan Bike Info", port: 8922, health_path: "/api/health" },
         Service { id: "hillside", name_zh: "台灣山坡地保育/土石流", name_en: "Taiwan Hillside Conservation", port: 8923, health_path: "/api/health" },
         Service { id: "dashboard", name_zh: "台灣開放資料儀表板", name_en: "Taiwan Open Dashboard", port: 8925, health_path: "/api/health" },
+        Service { id: "water_hub", name_zh: "台灣統一水資源圖台（統一收集器）", name_en: "Taiwan Water Hub (unified collector)", port: 8936, health_path: "/api/health" },
     ]
 }
 
@@ -646,6 +654,7 @@ fn tool(name: &str, title: &str, desc: &str, input: Value, read_only: bool, open
         "title": title,
         "description": desc,
         "inputSchema": input,
+        "outputSchema": collector::output_schema(),
         "annotations": {
             "title": title,
             "readOnlyHint": read_only,
@@ -659,6 +668,77 @@ fn tool(name: &str, title: &str, desc: &str, input: Value, read_only: bool, open
 fn limit_prop(default: i64, max: i64) -> Value {
     json!({"type": "integer", "minimum": 1, "maximum": max, "default": default,
            "description": "回傳筆數上限 / max rows returned"})
+}
+
+
+// ---- Six-language main copy (batch1 2026-12-31) ----
+// GOV_MCP_LANG=zh-TW|en|ja|ko|fr|de (or --lang <code>) selects the
+// initialize instructions + --help headline. Partial by design: tool
+// descriptions remain zh-TW/en and are labelled as such; cannot_judge
+// semantics are identical in every language.
+fn ui_lang() -> String {
+    let raw = std::env::var("GOV_MCP_LANG").unwrap_or_default();
+    match raw.trim().to_lowercase().as_str() {
+        "ja" => "ja".into(),
+        "ko" => "ko".into(),
+        "fr" => "fr".into(),
+        "de" => "de".into(),
+        "en" => "en".into(),
+        _ => "zh".into(),
+    }
+}
+
+fn instructions_for(lang: &str) -> &'static str {
+    match lang {
+        "ja" => "台湾政府オープンデータ MCP：ローカル水資源／生活系パッケージ API と中央機関の公開 API を統合。DuckDB 読み取り専用 SQL ツール付き。書き込みツールは gov_service_write のみで、ユーザーの明示的確認と confirm=true が必須。判定不能／該当なしは安全を意味しません。サービス停止時はエラーを返し、データを捏造しません。PMTiles: pmtiles_archive_info で旗艦サービスの単一ファイルアーカイブを確認できます。ツール説明は繁体字中国語／英語のみ（部分翻訳）。",
+        "ko" => "대만 정부 오픈데이터 MCP: 로컬 수자원/생활 패키지 API와 중앙 기관 공개 API를 통합합니다. DuckDB 읽기 전용 SQL 도구 포함. 쓰기 도구는 gov_service_write뿐이며 사용자의 명시적 확인과 confirm=true가 필요합니다. 판단 불가/해당 없음은 안전을 의미하지 않습니다. 서비스가 오프라인이면 오류를 반환하고 데이터를 지어내지 않습니다. PMTiles: pmtiles_archive_info로 플래그십 서비스의 단일 파일 아카이브를 확인할 수 있습니다. 도구 설명은 번체 중국어/영어만 제공됩니다(부분 번역).",
+        "fr" => "MCP des données ouvertes du gouvernement de Taïwan : API locales eau/vie quotidienne et API publiques centrales, plus SQL DuckDB en lecture seule. Seul outil d'écriture : gov_service_write, avec confirmation explicite de l'utilisateur et confirm=true. Indéterminable / aucun résultat ne signifie pas sûr. Service hors ligne = erreur, jamais de données inventées. PMTiles : pmtiles_archive_info vérifie les archives monofichier des services phares. Descriptions d'outils en chinois traditionnel / anglais uniquement (traduction partielle).",
+        "de" => "MCP für offene Regierungsdaten Taiwans: lokale Wasser-/Alltags-APIs und öffentliche APIs der Zentralbehörden, plus DuckDB-SQL nur lesend. Einziges Schreibwerkzeug: gov_service_write, nur mit ausdrücklicher Nutzerbestätigung und confirm=true. Nicht beurteilbar / kein Treffer bedeutet nicht sicher. Offline-Dienste liefern Fehler, nie erfundene Daten. PMTiles: pmtiles_archive_info prüft Einzeldatei-Archive der Flaggschiff-Dienste. Werkzeugbeschreibungen nur in traditionellem Chinesisch / Englisch (Teilübersetzung).",
+        "en" => "Taiwan government open-data MCP: local water/livelihood package APIs plus central-agency public APIs, and read-only DuckDB SQL tools. The single write tool gov_service_write requires explicit user confirmation and confirm=true. cannot_judge / no match never means safe. Offline services return errors, never fabricated data. PMTiles: pmtiles_archive_info checks flagship single-file archives. Tool descriptions are zh-TW/en (partial translation).",
+        _ => "台灣政府開放資料 MCP：整合本機水資源/民生套件 API 與中央機關公開 API，另有 DuckDB 唯讀 SQL 工具。唯一寫入工具 gov_service_write 必須先取得使用者確認並帶 confirm=true。無法判讀/查無不代表安全；服務離線回錯誤、不假造。PMTiles：pmtiles_archive_info 可查旗艦服務單檔封存。工具說明為繁體中文／英文（部分翻譯）。",
+    }
+}
+
+// ---- PMTiles (batch1 2026-12-31) ----
+fn pmtiles_archive_info(args: &Value) -> Value {
+    let service = arg_str(args, "service");
+    let collection = arg_str(args, "collection");
+    let (port, default_collection) = match service.as_str() {
+        "geosecure" => (8937u16, "demo-stations"),
+        "water_hub" => (8936, "reservoir"),
+        "gis_ai" => (8931, ""),
+        _ => return tool_error("service must be geosecure|water_hub|gis_ai; cannot_judge"),
+    };
+    let collection = if collection.is_empty() { default_collection.to_string() } else { collection };
+    if collection.is_empty()
+        || !collection.chars().all(|c| c.is_ascii_alphanumeric() || "-_".contains(c))
+    {
+        return tool_error("collection id required ([A-Za-z0-9_-]+); cannot_judge");
+    }
+    let max_zoom = args.get("max_zoom").and_then(|v| v.as_i64()).unwrap_or(10).clamp(0, 14);
+    let url = format!("http://127.0.0.1:{port}/pmtiles/{collection}.pmtiles?max_zoom={max_zoom}");
+    // Range-probe the 127-byte header; never download the whole archive.
+    match fetch("GET", &url, None, &[("Range".into(), "bytes=0-126".into())]) {
+        Ok((status, body)) => {
+            let magic_ok = body.starts_with("PMTiles");
+            tool_result("pmtiles_archive_info", status, &json!({
+                "service": service, "collection": collection, "url": url,
+                "format": "PMTiles v3 (MVT)", "header_magic_ok": magic_ok,
+                "judgeable": magic_ok && (status == 200 || status == 206),
+                "status": if magic_ok { "ok" } else { "cannot_judge" },
+                "note": "Download or stream with Range requests (pmtiles.js/MapLibre). \
+                         Features without geometry are excluded upstream, never guessed; \
+                         cannot_judge never means safe/empty.",
+                "languages": ["zh-TW", "en", "ja", "ko", "fr", "de"],
+            }).to_string())
+        }
+        Err(e) => tool_result("pmtiles_archive_info", 0, &json!({
+            "service": service, "collection": collection, "url": url,
+            "judgeable": false, "status": "cannot_judge",
+            "error": e,
+            "note": "Service unreachable or archive not judgeable; not empty/safe.",
+        }).to_string()),
+    }
 }
 
 fn tools_list() -> Vec<Value> {
@@ -798,6 +878,26 @@ fn tools_list() -> Vec<Value> {
         tool("moenv_air_quality", "環境部空氣品質 AQI / MOENV air quality",
             "中央：環境部空氣品質指標 AQI（aqx_p_432，需使用者自備 MOENV_API_KEY 環境變數）。Central: MOENV AQI; requires user's own MOENV_API_KEY env. Read-only.",
             schema(vec![("county", county()), ("limit", limit_prop(20, 200))], &[]), true, true),
+        tool("water_hub_catalog", "統一收集器目錄 / Unified collector catalog",
+            "台灣統一水資源圖台（8936）統一收集器契約（tw-collector/1）：schema、證據種類（實測/衛星/模型/登錄/統計/cannot_judge）、宣告來源目錄（含衛星缺口 cannot_judge，不假造）與即時來源狀態，每來源含 datum/unit/quality。Unified collector contract from taiwan-water-hub: schema, evidence kinds, declared source catalog (satellite gap = cannot_judge, never fabricated) and runtime source status with datum/unit/quality. Read-only.",
+            schema(vec![], &[]), true, false),
+        tool("water_hub_sources", "水資源來源目錄 / Water source catalog",
+            "水資源圖台（8936）16 類＋水利署來源即時狀態（live/snapshot/cannot_judge），每來源含證據標示、datum、unit、quality 與官方連結。Runtime water source status with evidence/datum/unit/quality per source. Read-only.",
+            schema(vec![], &[]), true, false),
+        tool("water_hub_points", "水資源統一點位 / Unified water points",
+            "水資源圖台（8936）統一點位：每筆含 evidence（實測/衛星/模型/登錄/統計/cannot_judge）、datum（水平/垂直基準）、unit_meta（單位）與 quality（ok/degraded/cannot_judge、flags、跨站可比性）。值缺失一律 cannot_judge；河川/地下水各站基準與單位不一不可直接比較。Unified points; every record carries evidence/datum/unit_meta/quality; missing values are cannot_judge; river/groundwater datums and units vary by station and are not directly comparable. Read-only.",
+            schema(vec![
+                ("category", prop("string", "類別，如 reservoir/river/groundwater/effluent/sewer/tap_plant/all / category")),
+                ("county", county()), ("district", prop("string", "行政區 / district")), ("q", q()),
+                ("limit", limit_prop(100, 1000)),
+            ], &[]), true, false),
+        tool("pmtiles_archive_info", "PMTiles 封存資訊 / PMTiles archive info",
+            "查旗艦服務（geosecure 8937/water_hub 8936/gis_ai 8931）的 PMTiles v3 單檔封存：Range 探測 127-byte header 驗證 magic，回下載 URL。無幾何/超上限上游回 cannot_judge，絕不回空檔；查無不代表安全。Probe a flagship PMTiles v3 archive header via Range and return its URL. Read-only.",
+            schema(vec![
+                ("service", prop("string", "geosecure|water_hub|gis_ai")),
+                ("collection", prop("string", "collection id，如 demo-stations/reservoir（gis_ai 必填圖層 id）")),
+                ("max_zoom", json!({"type": "integer", "minimum": 0, "maximum": 14, "default": 10})),
+            ], &["service"]), true, false),
         tool("duckdb_query", "DuckDB 唯讀 SQL 查詢 / DuckDB read-only SQL query",
             "本機 DuckDB（bundled、in-memory）唯讀 SQL：僅單一 SELECT/WITH，寫入/ATTACH/COPY/LOAD/PRAGMA 等一律拒絕。可查本機 CSV/Parquet/JSON：FROM read_csv_auto('/path/file.csv') / read_parquet(...) / read_json_auto(...) 或 FROM '/path/file.parquet'。路徑須在 allowed_dir（或操作者 GOV_MCP_DUCKDB_ALLOWED_DIRS）內，或為明確非敏感路徑；URL/glob/系統敏感路徑拒絕。params 以 ? placeholder 參數化綁定；max_rows 預設 100、上限 1000，超過標 truncated。Read-only DuckDB SQL over local CSV/Parquet/JSON files; single SELECT/WITH only, bound ? params, hard row cap. Read-only.",
             schema(vec![
@@ -876,7 +976,8 @@ fn services_catalog(args: &Value) -> Value {
             {"id": "cwa", "name_zh": "中央氣象署開放資料", "key": "需 CWA_API_KEY 環境變數", "tool": "cwa_dataset"},
             {"id": "moenv", "name_zh": "環境部環境資料開放平臺", "key": "需 MOENV_API_KEY 環境變數", "tool": "moenv_air_quality"},
         ],
-        "note_zh": "本機服務未啟動時工具回明確錯誤、不假造資料；socket activation 服務首次呼叫可能較慢。",
+        "collector_schema": collector::SCHEMA,
+        "note_zh": "本機服務未啟動時工具回明確錯誤、不假造資料；socket activation 服務首次呼叫可能較慢。每個工具回傳含 structuredContent.collector 證據/datum/unit/quality 標示（tw-collector/1）。",
         "note_en": "Offline local services return explicit errors; nothing is fabricated. Socket-activated services may be slow on first call.",
     });
     tool_result("catalog", 200, &out.to_string())
@@ -968,6 +1069,11 @@ fn write_tool(args: &Value) -> Value {
 }
 
 fn call_tool(name: &str, args: &Value) -> Value {
+    let result = call_tool_inner(name, args);
+    collector::annotate_result(name, args, result)
+}
+
+fn call_tool_inner(name: &str, args: &Value) -> Value {
     let limit = |d: i64, m: i64| ("limit".to_string(), arg_limit(args, d, m).to_string());
     match name {
         "gov_services_catalog" => services_catalog(args),
@@ -1100,6 +1206,14 @@ fn call_tool(name: &str, args: &Value) -> Value {
         "data_gov_tw_dataset" => data_gov_tw_dataset(args),
         "cwa_dataset" => cwa_dataset(args),
         "moenv_air_quality" => moenv_air_quality(args),
+        "water_hub_catalog" => local_get("water_hub", "/api/collector", vec![]),
+        "water_hub_sources" => local_get("water_hub", "/api/sources", vec![]),
+        "water_hub_points" => {
+            let mut p = pairs_from(args, &["category", "county", "district", "q"]);
+            p.push(limit(100, 1000));
+            local_get("water_hub", "/api/points", p)
+        }
+        "pmtiles_archive_info" => pmtiles_archive_info(args),
         "duckdb_query" => local_tool_result("duckdb_query (local, read-only)", duckdb_sql::duckdb_query(args)),
         "duckdb_describe_file" => {
             local_tool_result("duckdb_describe_file (local, read-only)", duckdb_sql::duckdb_describe_file(args))
@@ -1119,6 +1233,8 @@ fn resources_list() -> Value {
          "description": "Integrated local services and central-agency APIs", "mimeType": "application/json"},
         {"uri": "gov://tools", "name": "tools", "title": "工具清單 / Tool list",
          "description": "All MCP tools with read/write annotations", "mimeType": "application/json"},
+        {"uri": "gov://collector-schema", "name": "collector-schema", "title": "統一收集器 schema / Unified collector schema",
+         "description": "tw-collector/1 evidence/datum/unit/quality contract shared with taiwan-water-hub", "mimeType": "application/json"},
         {"uri": "gov://limitations", "name": "limitations", "title": "限制與安全聲明 / Limitations",
          "description": "Limitations, key handling and safety notes", "mimeType": "text/markdown"},
     ]})
@@ -1131,6 +1247,10 @@ fn resources_read(uri: &str) -> Result<Value, String> {
             services_catalog(&json!({}))["structuredContent"].to_string(),
         ),
         "gov://tools" => ("application/json", json!({"tools": tools_list()}).to_string()),
+        "gov://collector-schema" => (
+            "application/json",
+            collector::schema_doc().to_string(),
+        ),
         "gov://limitations" => (
             "text/markdown",
             LIMITATIONS_MD.to_string(),
@@ -1145,7 +1265,7 @@ const LIMITATIONS_MD: &str = "\
 - 本 MCP 為非官方整合工具；防災/停水停電/交通決策以主管機關最新公告為準，緊急狀況撥打 119。\n\
 - 水位示範門檻非官方警戒；「無法判讀」(unknown) 不代表安全；查無警戒/停水停電不代表沒有。\n\
 - 本機服務未啟動或上游失敗時回明確錯誤，不假造資料。\n\
-- 唯讀優先：32/33 工具唯讀；唯一寫入工具 gov_service_write 需 confirm=true，\
+- 唯讀優先：36/37 工具唯讀；唯一寫入工具 gov_service_write 需 confirm=true，\
 GOV_MCP_READ_ONLY=1 可完全停用；/api/keys 永不經 MCP 寫入。\n\
 - 金鑰只讀環境變數（CWA_API_KEY / MOENV_API_KEY），不儲存、不回傳；\
 經權限 600 的 curl 設定檔傳遞，不出現在命令列。\n\
@@ -1154,7 +1274,7 @@ GOV_MCP_READ_ONLY=1 可完全停用；/api/keys 永不經 MCP 寫入。\n\
 - AI 輸出須經專業判斷，不得作為行政處分或正式警戒之唯一依據。\n\n\
 Unofficial integration. Follow official announcements; call 119 in an emergency. \
 Demo thresholds are not official warnings; unknown/no-match never means safe. \
-Offline services return explicit errors, never fabricated data. 32/33 tools are \
+Offline services return explicit errors, never fabricated data. 36/37 tools are \
 read-only; the single write tool requires confirm=true. Keys come only from \
 environment variables and are never stored or echoed. DuckDB tools are read-only SELECT/WITH over local CSV/Parquet/JSON under path restrictions; URLs, globs and sensitive paths are rejected.\n";
 
@@ -1175,7 +1295,7 @@ fn prompts_get(name: &str, args: &Value) -> Result<Value, String> {
             let county = arg_str(args, "county");
             let county = if county.is_empty() { "全台灣".to_string() } else { county };
             format!(
-                "請彙整{county}目前水情：1) 用 water_level_dashboard 與 water_level_warnings 查水位警戒（標明示範門檻非官方、unknown 不代表安全）；2) 用 ncdr_alerts 查相關防災警戒；3) 用 water_data_reservoirs 查水庫蓄水；4) 用 groundwater_realtime 查地下水。附資料時間與來源，查無資料不要解讀為安全。Summarize the water situation for {county} with sources and timestamps; never treat unknown/no-match as safe."
+                "請彙整{county}目前水情：1) 用 water_level_dashboard 與 water_level_warnings 查水位警戒（標明示範門檻非官方、unknown 不代表安全）；2) 用 ncdr_alerts 查相關防災警戒；3) 用 water_data_reservoirs 查水庫蓄水；4) 用 groundwater_realtime 查地下水。附資料時間與來源，並依各工具 structuredContent.collector 標明證據種類（實測/模型/登錄/cannot_judge）、單位與基準（水位各站基準不一不可直接比較），查無資料不要解讀為安全。Summarize the water situation for {county} with sources and timestamps; never treat unknown/no-match as safe."
             )
         }
         "address_impact_check" => {
@@ -1235,7 +1355,7 @@ fn handle_message(msg: &Value) -> Option<Value> {
                     "title": "台灣政府開放資料 MCP / Taiwan Gov Data MCP",
                     "version": VERSION,
                 },
-                "instructions": "台灣政府開放資料 MCP：整合本機水資源/民生套件 API（水位8917、停水停電8920、公車8921、自行車8922、山坡地8923、地下水8908、儀表板8925等）與中央機關公開 API（NCDR/水利署IoW/NLSC/data.gov.tw 免金鑰；CWA/環境部需自備金鑰環境變數）。另有 DuckDB 唯讀 SQL 工具（duckdb_query/duckdb_describe_file，僅 SELECT/WITH 查本機 CSV/Parquet/JSON，路徑受限）。32/33 工具唯讀；唯一寫入工具 gov_service_write 必須先取得使用者確認並帶 confirm=true。無法判讀/查無不代表安全；服務離線回錯誤、不假造。Read-only first; the single write tool requires confirm=true after explicit user confirmation. Unknown/no-match never means safe.",
+                "instructions": instructions_for(&ui_lang()),
             }))
         }
         "ping" => Ok(json!({})),
@@ -1270,6 +1390,20 @@ fn handle_message(msg: &Value) -> Option<Value> {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Vec<String> = {
+        let mut rest = Vec::new();
+        let mut it = args.into_iter();
+        while let Some(a) = it.next() {
+            if a == "--lang" {
+                if let Some(v) = it.next() { std::env::set_var("GOV_MCP_LANG", v); }
+            } else if let Some(v) = a.strip_prefix("--lang=") {
+                std::env::set_var("GOV_MCP_LANG", v);
+            } else {
+                rest.push(a);
+            }
+        }
+        rest
+    };
     match args.first().map(|s| s.as_str()) {
         Some("--version") | Some("-V") => {
             println!("taiwan-gov-data-mcp {VERSION}");
@@ -1365,7 +1499,7 @@ mod tests {
     #[test]
     fn tools_count_and_write_annotation() {
         let tools = tools_list();
-        assert_eq!(tools.len(), 33);
+        assert_eq!(tools.len(), 37);
         let writes: Vec<&Value> = tools
             .iter()
             .filter(|t| t["annotations"]["readOnlyHint"] == json!(false))
@@ -1374,6 +1508,8 @@ mod tests {
         assert_eq!(writes[0]["name"], "gov_service_write");
         for t in &tools {
             assert!(t["inputSchema"]["type"] == "object", "{}", t["name"]);
+            assert_eq!(t["outputSchema"]["properties"]["collector"]["properties"]["schema"]["const"],
+                       collector::SCHEMA, "{}", t["name"]);
             assert!(!t["description"].as_str().unwrap().is_empty());
         }
     }

@@ -2,7 +2,7 @@
 
 台灣政府開放資料 MCP Server · Creator: HHHuang · MIT · Transport: stdio JSON-RPC 2.0（newline-delimited）
 
-本文件列出全部 33 個 MCP tools 的參數與回傳。協定層（initialize/tools/list/tools/call/resources/prompts）見 [../mcp/README.md](../mcp/README.md)。
+本文件列出全部 37 個 MCP tools 的參數與回傳。每個工具回傳含 `structuredContent.collector` 統一收集器標示（tw-collector/1：證據實測/衛星/模型/登錄/統計/混合/cannot_judge、datum、unit、quality）並宣告 `outputSchema`；衛星目前無來源、明示 cannot_judge 不假造。`water_hub_catalog`/`water_hub_sources`/`water_hub_points` 直連 taiwan-water-hub（8936）統一收集器。詳見 [COLLECTOR.md](COLLECTOR.md)。協定層（initialize/tools/list/tools/call/resources/prompts）見 [../mcp/README.md](../mcp/README.md)。
 
 ## 共通回傳格式 / Common result format
 
@@ -113,3 +113,15 @@ Agent 使用規範：呼叫寫入前，先把 service/method/path/body 完整呈
 ## 環境變數 / Environment
 
 `GOV_MCP_URL_<ID>`、`GOV_MCP_ALLOW_REMOTE=1`、`GOV_MCP_READ_ONLY=1`、`GOV_MCP_TIMEOUT_SECS`（預設 30）、`GOV_MCP_DUCKDB_ALLOWED_DIRS`（冒號分隔）、`GOV_MCP_DUCKDB_TIMEOUT_SECS`（預設 30）、`CWA_API_KEY`、`MOENV_API_KEY`。金鑰不儲存、不回傳，經權限 600 curl 設定檔傳遞。
+
+## PMTiles + six-language main copy (batch1, 2026-12-31)
+
+- New read-only tool `pmtiles_archive_info` (37 tools total, 36 read-only):
+  Range-probes the 127-byte header of a flagship PMTiles v3 archive
+  (`geosecure` 8937 / `water_hub` 8936 / `gis_ai` 8931,
+  `/pmtiles/{collection}.pmtiles`) and returns the download URL.
+  Unreachable / unjudgeable archives return `cannot_judge`, never empty/safe.
+- Six-language main copy: `GOV_MCP_LANG=zh-TW|en|ja|ko|fr|de` or
+  `--lang <code>` selects the `initialize` instructions language.
+  Partial translation: tool descriptions remain Traditional Chinese /
+  English, labelled as such in the instructions.

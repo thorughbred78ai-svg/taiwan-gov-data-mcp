@@ -1,6 +1,6 @@
 # API overview / API 概覽
 
-- 33 MCP tools (32 read-only + 1 write requiring confirmation), plus
+- 37 MCP tools (36 read-only + 1 write requiring confirmation), plus
   resources and prompts — full list in `README.md` / `docs/API.md`.
 - Sister-package tools: water level, utility outage, bus, bike, hillside,
   groundwater, dashboard, water data/quality/use, flood impact, road

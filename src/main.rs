@@ -22,8 +22,7 @@
 //! 本程式不儲存任何金鑰、不綁任何網路埠（stdio only）。
 
 #[cfg(feature = "mimalloc")]
-#[global_allocator]
-static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+service_core::define_global_allocator!();
 
 mod duckdb_sql;
 

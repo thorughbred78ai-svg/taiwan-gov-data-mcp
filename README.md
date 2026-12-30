@@ -11,7 +11,7 @@
 ---
 # 台灣政府開放資料 MCP Server（taiwan-gov-data-mcp）
 
-[繁體中文](#繁體中文) | [English](#english)
+[繁體中文](#繁體中文) | [English](#english) | [日本語](README.ja.md)
 
 ## 繁體中文
 

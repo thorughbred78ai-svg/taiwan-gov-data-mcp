@@ -8,8 +8,8 @@ Demonstrates consuming the MCP server from a Telegram bot over stdio JSON-RPC.
 
 | 指令 | MCP tool | 說明 |
 |---|---|---|
-| `/water [縣市]` | `water_level_warnings` | 水位警戒清單（預設桃園市） |
-| `/outage [縣市]` | `utility_outages` | 停水停電公告（預設桃園市） |
+| `/water [縣市]` | `water_level_warnings` | 水位警戒清單（預設縣市見程式設定） |
+| `/outage [縣市]` | `utility_outages` | 停水停電公告（預設縣市見程式設定） |
 | `/alerts [關鍵字]` | `ncdr_alerts` | NCDR 即時防災警戒 |
 | `/tools` | `tools/list` | 工具清單（寫入工具標示需確認） |
 

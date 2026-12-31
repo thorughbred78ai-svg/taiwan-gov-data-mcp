@@ -1,5 +1,8 @@
 # Taiwan Gov Data MCP — 41 government-data tools for your AI agent
 
+<!-- hh-flagship-demo-v1 -->
+> **Static hosted demo:** [https://thorughbred78ai-svg.github.io/flagship-demo.html#taiwan-gov-data-mcp](https://thorughbred78ai-svg.github.io/flagship-demo.html#taiwan-gov-data-mcp) — screenshot + synthetic sample output, no backend/live data. **Local trial:** `cargo build --release` (stdio MCP)
+
 > **Pain point:** AI agents cannot answer live Taiwan questions (flood levels, outages, buses, alerts). This real Rust MCP server wraps 14 local Taiwan open-data packages plus keyless central-agency APIs into **41 MCP tools** (incl. read-only DuckDB SQL over local CSV/Parquet/JSON) for Claude Desktop, Cursor and VS Code.
 
 **One-line install:** `git clone https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp && cd taiwan-gov-data-mcp && cargo build --release`

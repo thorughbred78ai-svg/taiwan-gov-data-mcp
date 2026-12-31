@@ -4,6 +4,7 @@ All notable changes to taiwan-gov-data-mcp are documented here.
 Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
+- docs: flagship strengthening — static hosted demo link, expanded ja/ko/fr/de README summaries, demo guide update (no behaviour change).
 - hh-spec-v2 unified-spec migration (docs/CI/checker; no behaviour change).
 
 ## Unreleased

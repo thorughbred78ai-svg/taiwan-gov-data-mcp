@@ -2,7 +2,7 @@
 
 台灣政府開放資料 MCP Server · Creator: HHHuang · MIT · Transport: stdio JSON-RPC 2.0（newline-delimited）
 
-本文件列出全部 37 個 MCP tools 的參數與回傳。每個工具回傳含 `structuredContent.collector` 統一收集器標示（tw-collector/1：證據實測/衛星/模型/登錄/統計/混合/cannot_judge、datum、unit、quality）並宣告 `outputSchema`；衛星目前無來源、明示 cannot_judge 不假造。`water_hub_catalog`/`water_hub_sources`/`water_hub_points` 直連 taiwan-water-hub（8936）統一收集器。詳見 [COLLECTOR.md](COLLECTOR.md)。協定層（initialize/tools/list/tools/call/resources/prompts）見 [../mcp/README.md](../mcp/README.md)。
+本文件列出全部 41 個 MCP tools 的參數與回傳。每個工具回傳含 `structuredContent.collector` 統一收集器標示（tw-collector/1：證據實測/衛星/模型/登錄/統計/混合/cannot_judge、datum、unit、quality）並宣告 `outputSchema`；衛星目前無來源、明示 cannot_judge 不假造。`water_hub_catalog`/`water_hub_sources`/`water_hub_points` 直連 taiwan-water-hub（8936）統一收集器。詳見 [COLLECTOR.md](COLLECTOR.md)。協定層（initialize/tools/list/tools/call/resources/prompts）見 [../mcp/README.md](../mcp/README.md)。
 
 ## 共通回傳格式 / Common result format
 
@@ -116,7 +116,7 @@ Agent 使用規範：呼叫寫入前，先把 service/method/path/body 完整呈
 
 ## PMTiles + six-language main copy (batch1, 2026-12-31)
 
-- New read-only tool `pmtiles_archive_info` (37 tools total, 36 read-only):
+- New read-only tool `pmtiles_archive_info` (41 tools total, 38 read-only):
   Range-probes the 127-byte header of a flagship PMTiles v3 archive
   (`geosecure` 8937 / `water_hub` 8936 / `gis_ai` 8931,
   `/pmtiles/{collection}.pmtiles`) and returns the download URL.
@@ -125,3 +125,8 @@ Agent 使用規範：呼叫寫入前，先把 service/method/path/body 完整呈
   `--lang <code>` selects the `initialize` instructions language.
   Partial translation: tool descriptions remain Traditional Chinese /
   English, labelled as such in the instructions.
+
+## Local AI features / 本機 AI 功能（批次 2）
+
+- `GET /api/ai/status` · `POST /api/ai/start|stop|task` — summary/classify/qa/anomaly/report_draft, local Ollama qwen first (confidence ≥0.80), cloud escalation only on low confidence/complex and never for confidential/personal data; no cloud key = `cannot_judge`; high risk requires human confirmation; load-adaptive model/concurrency/timeout; start/stop toggles this service's gate only. See `docs/AI.md`.
+- MCP: tools `ai_status`/`ai_task`/`ai_start`/`ai_stop`（gov-data-mcp）。

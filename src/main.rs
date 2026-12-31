@@ -18,8 +18,8 @@
 //! 衛星目前無來源，明示 cannot_judge 不假造。water_hub_* 工具
 //! 直連 taiwan-water-hub（8936）統一收集器目錄/來源/點位。
 //!
-//! 唯讀優先：37 個工具中 35 個唯讀（annotations.readOnlyHint=true）；
-//! 唯一寫入工具 gov_service_write 標示 readOnlyHint=false，
+//! 唯讀優先：41 個工具中 38 個唯讀（annotations.readOnlyHint=true）；
+//! 寫入工具 gov_service_write 與 AI 閘門 ai_start/ai_stop 標示 readOnlyHint=false，
 //! 且呼叫時必須帶 confirm=true，否則不送出任何請求。
 //! GOV_MCP_READ_ONLY=1 可完全停用寫入。
 //!
@@ -30,6 +30,8 @@
 #[cfg(feature = "mimalloc")]
 service_core::define_global_allocator!();
 
+mod ai_feature;
+mod ai_status;
 mod collector;
 mod duckdb_sql;
 
@@ -38,6 +40,18 @@ use std::io::{BufRead, Read, Write};
 use std::process::{Command, Stdio};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
+static AI_GATE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+fn ai_gate() -> bool {
+    // AI_ENABLED=0 starts with the gate off (checked once per call is
+    // harmless: start/stop tools flip AI_GATE for this process only).
+    static INIT: std::sync::Once = std::sync::Once::new();
+    INIT.call_once(|| {
+        if std::env::var("AI_ENABLED").map(|v| v.trim() == "0").unwrap_or(false) {
+            AI_GATE.store(false, std::sync::atomic::Ordering::Relaxed);
+        }
+    });
+    AI_GATE.load(std::sync::atomic::Ordering::Relaxed)
+}
 const MAX_TEXT_CHARS: usize = 60_000;
 const SUPPORTED_PROTOCOLS: [&str; 3] = ["2024-11-05", "2025-03-26", "2025-06-18"];
 
@@ -745,6 +759,26 @@ fn tools_list() -> Vec<Value> {
     let county = || prop("string", "縣市名，如 桃園市 / county name, e.g. 桃園市");
     let q = || prop("string", "關鍵字 / keyword");
     vec![
+        tool("ai_status", "本機 AI 狀態 / Local AI status",
+            "AI 閘門、Ollama 可達性（TCP 探測不推論）、系統負載分級與自動參數（模型/並行/timeout/雲端升級）、雲端是否已設定（不回傳金鑰）。Local AI gate, Ollama reachability (TCP probe, no inference), load tier and auto-adapted parameters; cloud configured or not (key never returned). Read-only.",
+            schema(vec![], &[]), true, false),
+        tool("ai_task", "本機 AI 任務 / Local AI task",
+            "摘要/分類/問答/異常偵測/報告草稿：本機 Ollama qwen 優先，信心<0.80或複雜才升級雲端，機密/個資永不升級，無雲端金鑰回 cannot_judge 不假造，高風險須人工確認，負載過高延後。Summary/classify/QA/anomaly/report-draft via local Ollama qwen first; cloud only on low confidence/complex and never for confidential data; no cloud key = cannot_judge; high risk needs human confirmation. Read-only (advisory draft only).",
+            schema(vec![
+                ("task", prop("string", "summary|classify|qa|anomaly|report_draft")),
+                ("text", prop("string", "輸入文字（<=8000字）/ input text (<=8000 chars)")),
+                ("question", prop("string", "qa 任務的問題 / question for qa")),
+                ("sensitivity", prop("string", "public|internal|confidential|personal_data（不明視為機密）")),
+                ("risk", prop("string", "low|medium|high|critical")),
+                ("complex", prop("boolean", "複雜任務（可升級雲端，非機密時）/ complex task")),
+                ("human_confirmed", prop("boolean", "高風險已人工確認 / high risk human-confirmed")),
+            ], &["task", "text"]), true, false),
+        tool("ai_start", "啟動 AI 閘門 / Start AI gate",
+            "僅啟動本 MCP 程序的 AI 功能閘門，不啟停共用 Ollama。Enable this process's AI gate only; shared Ollama untouched.",
+            schema(vec![], &[]), false, false),
+        tool("ai_stop", "停止 AI 閘門 / Stop AI gate",
+            "僅停止本 MCP 程序的 AI 功能閘門，不啟停共用 Ollama。Disable this process's AI gate only; shared Ollama untouched.",
+            schema(vec![], &[]), false, false),
         tool("gov_services_catalog", "本機服務目錄 / Local services catalog",
             "列出本 MCP 整合的本機姊妹套件（id/名稱/預設埠/health 路徑/覆寫環境變數），可選即時健康探測。List integrated local sister packages; optionally probe health live. Read-only.",
             schema(vec![("probe_health", prop("boolean", "是否即時探測每個服務 health（預設 false）/ probe each health endpoint"))], &[]),
@@ -1076,6 +1110,13 @@ fn call_tool(name: &str, args: &Value) -> Value {
 fn call_tool_inner(name: &str, args: &Value) -> Value {
     let limit = |d: i64, m: i64| ("limit".to_string(), arg_limit(args, d, m).to_string());
     match name {
+        "ai_status" => local_tool_result("ai_status", Ok(ai_feature::status(ai_gate(), "127.0.0.1:11434"))),
+        "ai_start" => { AI_GATE.store(true, std::sync::atomic::Ordering::Relaxed);
+            local_tool_result("ai_start", Ok(ai_feature::status(true, "127.0.0.1:11434"))) }
+        "ai_stop" => { AI_GATE.store(false, std::sync::atomic::Ordering::Relaxed);
+            local_tool_result("ai_stop", Ok(ai_feature::status(false, "127.0.0.1:11434"))) }
+        "ai_task" => local_tool_result("ai_task",
+            Ok(ai_feature::run_task(ai_gate(), args, "Taiwan government open data", "127.0.0.1:11434"))),
         "gov_services_catalog" => services_catalog(args),
         "gov_service_health" => {
             let id = arg_str(args, "service");
@@ -1265,7 +1306,7 @@ const LIMITATIONS_MD: &str = "\
 - 本 MCP 為非官方整合工具；防災/停水停電/交通決策以主管機關最新公告為準，緊急狀況撥打 119。\n\
 - 水位示範門檻非官方警戒；「無法判讀」(unknown) 不代表安全；查無警戒/停水停電不代表沒有。\n\
 - 本機服務未啟動或上游失敗時回明確錯誤，不假造資料。\n\
-- 唯讀優先：36/37 工具唯讀；唯一寫入工具 gov_service_write 需 confirm=true，\
+- 唯讀優先：38/41 工具唯讀；寫入工具 gov_service_write 需 confirm=true，\
 GOV_MCP_READ_ONLY=1 可完全停用；/api/keys 永不經 MCP 寫入。\n\
 - 金鑰只讀環境變數（CWA_API_KEY / MOENV_API_KEY），不儲存、不回傳；\
 經權限 600 的 curl 設定檔傳遞，不出現在命令列。\n\
@@ -1274,7 +1315,7 @@ GOV_MCP_READ_ONLY=1 可完全停用；/api/keys 永不經 MCP 寫入。\n\
 - AI 輸出須經專業判斷，不得作為行政處分或正式警戒之唯一依據。\n\n\
 Unofficial integration. Follow official announcements; call 119 in an emergency. \
 Demo thresholds are not official warnings; unknown/no-match never means safe. \
-Offline services return explicit errors, never fabricated data. 36/37 tools are \
+Offline services return explicit errors, never fabricated data. 38/41 tools are \
 read-only; the single write tool requires confirm=true. Keys come only from \
 environment variables and are never stored or echoed. DuckDB tools are read-only SELECT/WITH over local CSV/Parquet/JSON under path restrictions; URLs, globs and sensitive paths are rejected.\n";
 
@@ -1499,13 +1540,13 @@ mod tests {
     #[test]
     fn tools_count_and_write_annotation() {
         let tools = tools_list();
-        assert_eq!(tools.len(), 37);
+        assert_eq!(tools.len(), 41);
         let writes: Vec<&Value> = tools
             .iter()
             .filter(|t| t["annotations"]["readOnlyHint"] == json!(false))
             .collect();
-        assert_eq!(writes.len(), 1);
-        assert_eq!(writes[0]["name"], "gov_service_write");
+        assert_eq!(writes.len(), 3);
+        assert!(writes.iter().any(|w| w["name"] == "gov_service_write"));
         for t in &tools {
             assert!(t["inputSchema"]["type"] == "object", "{}", t["name"]);
             assert_eq!(t["outputSchema"]["properties"]["collector"]["properties"]["schema"]["const"],

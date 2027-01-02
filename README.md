@@ -9,6 +9,17 @@
 
 ![screenshot](docs/screenshot.png)
 
+Client setup (Claude Desktop / Cursor / VS Code): [docs/CLIENT-SETUP.md](docs/CLIENT-SETUP.md)
+
+## Use cases / When to use
+
+- Let Claude Desktop, Cursor or VS Code answer live Taiwan questions (flood levels, outages, buses, alerts).
+- Query Taiwan government open data from an AI agent without writing API glue code.
+- Run read-only DuckDB SQL over local CSV, Parquet or JSON files from your agent.
+- Prototype Taiwan civic-tech agents locally, with write tools gated by confirmation.
+
+Not for: Not an official government service; some tools need your own API keys or local companion packages, and missing data is cannot_judge, never fabricated.
+
 ## Architecture
 
 ![Taiwan Gov Data MCP architecture: MCP hosts such as Claude Desktop, Cursor and VS Code call a Rust stdio JSON-RPC server exposing 41 tools plus read-only DuckDB SQL, wrapping 14 local Taiwan open-data packages, keyless central-agency APIs and local data files.](docs/architecture.png)

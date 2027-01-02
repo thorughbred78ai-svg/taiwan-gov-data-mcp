@@ -1,4 +1,4 @@
-# Taiwan Gov Data MCP — 37 government-data tools for your AI agent
+# Taiwan Gov Data MCP — 41 government-data tools for your AI agent
 
 > Public MIT project by HHHuang. Bilingual zh-TW/English.
 
@@ -8,3 +8,9 @@
 - AGENTS.md — agent continuation rules
 - SKILL.md / API docs / MCP docs — if present in this repo
 - SECURITY.md, PRIVACY.md, BUILD.md — trust and build notes if present
+
+## Discovery
+- Architecture diagram: https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/blob/main/docs/architecture.png
+- Social preview: https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/blob/main/docs/social-preview.png
+- Documentation: https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/tree/main/docs
+- Showcase: https://thorughbred78ai-svg.github.io/

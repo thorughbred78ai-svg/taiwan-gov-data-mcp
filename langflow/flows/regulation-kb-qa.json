@@ -1,0 +1,53 @@
+{
+  "name": "Regulation knowledge-base Q&A 法規知識庫問答",
+  "description": "Example flow template for the Taiwan Langflow components. Import via Langflow UI (Upload flow); if your Langflow version rejects the template, recreate manually: Chat Input -> component -> Chat Output. Import not verified against a live Langflow instance.",
+  "data": {
+    "nodes": [
+      {
+        "id": "chat-input",
+        "type": "genericNode",
+        "data": {
+          "type": "ChatInput",
+          "node": {
+            "display_name": "Chat Input"
+          }
+        }
+      },
+      {
+        "id": "taiwan-component",
+        "type": "genericNode",
+        "data": {
+          "type": "TaiwanKnowledgeBaseComponent",
+          "node": {
+            "display_name": "TaiwanKnowledgeBaseComponent",
+            "template": {
+              "endpoint": {
+                "value": "/api/ask"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "chat-output",
+        "type": "genericNode",
+        "data": {
+          "type": "ChatOutput",
+          "node": {
+            "display_name": "Chat Output"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "chat-input",
+        "target": "taiwan-component"
+      },
+      {
+        "source": "taiwan-component",
+        "target": "chat-output"
+      }
+    ]
+  }
+}

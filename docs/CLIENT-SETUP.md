@@ -63,3 +63,18 @@ Tool list and examples: [TOOL-EXAMPLES.md](TOOL-EXAMPLES.md).
 Also listed in the MCP Registry as
 `io.github.thorughbred78ai-svg/taiwan-gov-data-mcp` and on crates.io as
 `taiwan-gov-data-mcp`.
+
+## Langflow (MCP client)
+
+Langflow connects as an MCP client via its **MCP Tools** component.
+Register this server first: **Settings -> MCP Servers -> Add MCP Server**,
+choose **STDIO**, set **Name** `taiwan-gov-data`, **Command**
+`taiwan-gov-data-mcp` (absolute path if Langflow cannot find it on PATH),
+no arguments; add environment variables only if you use key-gated tools
+(e.g. `CWA_API_KEY` with your own key — never share it). Save, then drag
+the server from the **MCP** sidebar onto the canvas and enable **Tool
+mode** to use it from an Agent. Leave the **Tool** field blank for all
+41 tools, or pick one tool. Write tools still require explicit
+confirmation. JSON alternative: paste
+`{"mcpServers":{"taiwan-gov-data":{"command":"taiwan-gov-data-mcp"}}}`.
+Custom Python components are in `../langflow/`.

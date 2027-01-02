@@ -1,0 +1,53 @@
+{
+  "name": "Taiwan water Q&A 水情問答",
+  "description": "Example flow template for the Taiwan Langflow components. Import via Langflow UI (Upload flow); if your Langflow version rejects the template, recreate manually: Chat Input -> component -> Chat Output. Import not verified against a live Langflow instance.",
+  "data": {
+    "nodes": [
+      {
+        "id": "chat-input",
+        "type": "genericNode",
+        "data": {
+          "type": "ChatInput",
+          "node": {
+            "display_name": "Chat Input"
+          }
+        }
+      },
+      {
+        "id": "taiwan-component",
+        "type": "genericNode",
+        "data": {
+          "type": "TaiwanWaterDataComponent",
+          "node": {
+            "display_name": "TaiwanWaterDataComponent",
+            "template": {
+              "endpoint": {
+                "value": "/api/wra-water"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "chat-output",
+        "type": "genericNode",
+        "data": {
+          "type": "ChatOutput",
+          "node": {
+            "display_name": "Chat Output"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "chat-input",
+        "target": "taiwan-component"
+      },
+      {
+        "source": "taiwan-component",
+        "target": "chat-output"
+      }
+    ]
+  }
+}

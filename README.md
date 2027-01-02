@@ -56,6 +56,7 @@ flowchart LR
 ## 繁體中文
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-gov-data-mcp)](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/releases) [![Rust](https://img.shields.io/badge/Rust-stdio%20JSON--RPC-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/) [![MCP](https://img.shields.io/badge/MCP-2025--03--26-blue)](https://modelcontextprotocol.io/) [![Taiwan Water Open Series](https://img.shields.io/badge/Taiwan%20Water-Open%20Series-0d6e9f)](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp) [![thorughbred78ai-svg/taiwan-gov-data-mcp MCP server](https://glama.ai/mcp/servers/thorughbred78ai-svg/taiwan-gov-data-mcp/badges/score.svg)](https://glama.ai/mcp/servers/thorughbred78ai-svg/taiwan-gov-data-mcp)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25894027.svg)](https://doi.org/10.5281/zenodo.25894027)
 
 ![工具清單截圖 Screenshot](docs/screenshot.png)
 

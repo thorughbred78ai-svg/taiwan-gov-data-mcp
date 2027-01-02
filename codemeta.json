@@ -22,5 +22,6 @@
   "runtimePlatform": "Linux",
   "isAccessibleForFree": true,
   "url": "https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp",
-  "readme": "https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/blob/main/README.md"
+  "readme": "https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/blob/main/README.md",
+  "identifier": "https://doi.org/10.5281/zenodo.25894027"
 }

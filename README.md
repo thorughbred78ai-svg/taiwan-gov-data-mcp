@@ -9,6 +9,12 @@
 
 ![screenshot](docs/screenshot.png)
 
+![stdio demo](docs/demo.gif)
+
+*Demo GIF: real local stdio session (`tools/list` → 41 tools, read-only DuckDB query). Synthetic query, no keys, no live agency data.*
+
+**English docs:** [Tool examples (all 41)](docs/TOOL-EXAMPLES.md) · [Directory submissions](docs/DIRECTORY-SUBMISSIONS.md)
+
 **Ecosystem:** [Taiwan GIS AI](https://github.com/thorughbred78ai-svg/taiwan-gis-ai) · [Showcase](https://thorughbred78ai-svg.github.io/) · [All projects](https://github.com/thorughbred78ai-svg)
 
 ---

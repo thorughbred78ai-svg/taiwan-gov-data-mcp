@@ -9,6 +9,24 @@
 
 ![screenshot](docs/screenshot.png)
 
+## Architecture
+
+![Taiwan Gov Data MCP architecture: MCP hosts such as Claude Desktop, Cursor and VS Code call a Rust stdio JSON-RPC server exposing 41 tools plus read-only DuckDB SQL, wrapping 14 local Taiwan open-data packages, keyless central-agency APIs and local data files.](docs/architecture.png)
+
+<details>
+<summary>Architecture diagram source (Mermaid)</summary>
+
+```mermaid
+flowchart LR
+  HOST[MCP hosts: Claude Desktop / Cursor / VS Code] --> MCP[Rust MCP server: 41 tools]
+  MCP --> LOCAL[14 local Taiwan packages]
+  MCP --> AGENCY[Keyless central-agency APIs]
+  MCP --> DUCK[DuckDB read-only SQL on local files]
+```
+
+</details>
+
+
 ![stdio demo](docs/demo.gif)
 
 *Demo GIF: real local stdio session (`tools/list` → 41 tools, read-only DuckDB query). Synthetic query, no keys, no live agency data.*

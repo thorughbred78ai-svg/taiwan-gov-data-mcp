@@ -53,7 +53,7 @@ flowchart LR
 
 ## 繁體中文
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-gov-data-mcp)](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/releases) [![Rust](https://img.shields.io/badge/Rust-stdio%20JSON--RPC-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/) [![MCP](https://img.shields.io/badge/MCP-2025--03--26-blue)](https://modelcontextprotocol.io/) [![Taiwan Water Open Series](https://img.shields.io/badge/Taiwan%20Water-Open%20Series-0d6e9f)](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-gov-data-mcp)](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/releases) [![Rust](https://img.shields.io/badge/Rust-stdio%20JSON--RPC-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/) [![MCP](https://img.shields.io/badge/MCP-2025--03--26-blue)](https://modelcontextprotocol.io/) [![Taiwan Water Open Series](https://img.shields.io/badge/Taiwan%20Water-Open%20Series-0d6e9f)](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp) [![thorughbred78ai-svg/taiwan-gov-data-mcp MCP server](https://glama.ai/mcp/servers/thorughbred78ai-svg/taiwan-gov-data-mcp/badges/score.svg)](https://glama.ai/mcp/servers/thorughbred78ai-svg/taiwan-gov-data-mcp)
 
 ![工具清單截圖 Screenshot](docs/screenshot.png)
 
@@ -173,7 +173,7 @@ python3 examples/mcp_client.py  # 最小 MCP client 範例
 
 ## English
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-gov-data-mcp)](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/releases) [![Rust](https://img.shields.io/badge/Rust-stdio%20JSON--RPC-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/) [![MCP](https://img.shields.io/badge/MCP-2025--03--26-blue)](https://modelcontextprotocol.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-gov-data-mcp)](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/releases) [![Rust](https://img.shields.io/badge/Rust-stdio%20JSON--RPC-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/) [![MCP](https://img.shields.io/badge/MCP-2025--03--26-blue)](https://modelcontextprotocol.io/) [![thorughbred78ai-svg/taiwan-gov-data-mcp MCP server](https://glama.ai/mcp/servers/thorughbred78ai-svg/taiwan-gov-data-mcp/badges/score.svg)](https://glama.ai/mcp/servers/thorughbred78ai-svg/taiwan-gov-data-mcp)
 
 A **real MCP server** (stdio, newline-delimited JSON-RPC 2.0) — not an HTTP-wrapper write-up. It exposes local Taiwan water/livelihood package APIs plus central-agency public APIs as **41 MCP tools (36 read-only + 1 confirmation-gated write)**, plus resources and prompts, for Claude Desktop, Cursor, VS Code and other MCP hosts.
 

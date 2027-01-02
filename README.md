@@ -1,5 +1,7 @@
 # Taiwan Gov Data MCP — 41 government-data tools for your AI agent
 
+Part of the Taiwan disaster-resilience & civic-tech open-data suite (government open data for AI agents). See [Taiwan Disaster Resilience & Civic Tech Open Data](https://thorughbred78ai-svg.github.io/resilience.html). `cannot_judge` never means safe.
+
 <!-- hh-flagship-demo-v1 -->
 > **Static hosted demo:** [https://thorughbred78ai-svg.github.io/flagship-demo.html#taiwan-gov-data-mcp](https://thorughbred78ai-svg.github.io/flagship-demo.html#taiwan-gov-data-mcp) — screenshot + synthetic sample output, no backend/live data. **Local trial:** `cargo build --release` (stdio MCP)
 

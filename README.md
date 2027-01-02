@@ -55,7 +55,7 @@ flowchart LR
 
 ## 繁體中文
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-gov-data-mcp)](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/releases) [![Rust](https://img.shields.io/badge/Rust-stdio%20JSON--RPC-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/) [![MCP](https://img.shields.io/badge/MCP-2025--03--26-blue)](https://modelcontextprotocol.io/) [![Taiwan Water Open Series](https://img.shields.io/badge/Taiwan%20Water-Open%20Series-0d6e9f)](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp) [![thorughbred78ai-svg/taiwan-gov-data-mcp MCP server](https://glama.ai/mcp/servers/thorughbred78ai-svg/taiwan-gov-data-mcp/badges/score.svg)](https://glama.ai/mcp/servers/thorughbred78ai-svg/taiwan-gov-data-mcp)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-gov-data-mcp)](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/releases) [![Rust](https://img.shields.io/badge/Rust-stdio%20JSON--RPC-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/) [![MCP](https://img.shields.io/badge/MCP-2025--03--26-blue)](https://modelcontextprotocol.io/) [![Taiwan Water Open Series](https://img.shields.io/badge/Taiwan%20Water-Open%20Series-0d6e9f)](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp) [![thorughbred78ai-svg/taiwan-gov-data-mcp MCP server](https://glama.ai/mcp/servers/thorughbred78ai-svg/taiwan-gov-data-mcp/badges/score.svg)](https://glama.ai/mcp/servers/thorughbred78ai-svg/taiwan-gov-data-mcp)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25894027.svg)](https://doi.org/10.5281/zenodo.25894027)
 
 ![工具清單截圖 Screenshot](docs/screenshot.png)
@@ -176,13 +176,13 @@ python3 examples/mcp_client.py  # 最小 MCP client 範例
 
 ## English
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-gov-data-mcp)](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/releases) [![Rust](https://img.shields.io/badge/Rust-stdio%20JSON--RPC-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/) [![MCP](https://img.shields.io/badge/MCP-2025--03--26-blue)](https://modelcontextprotocol.io/) [![thorughbred78ai-svg/taiwan-gov-data-mcp MCP server](https://glama.ai/mcp/servers/thorughbred78ai-svg/taiwan-gov-data-mcp/badges/score.svg)](https://glama.ai/mcp/servers/thorughbred78ai-svg/taiwan-gov-data-mcp)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-gov-data-mcp)](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/releases) [![Rust](https://img.shields.io/badge/Rust-stdio%20JSON--RPC-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/) [![MCP](https://img.shields.io/badge/MCP-2025--03--26-blue)](https://modelcontextprotocol.io/) [![thorughbred78ai-svg/taiwan-gov-data-mcp MCP server](https://glama.ai/mcp/servers/thorughbred78ai-svg/taiwan-gov-data-mcp/badges/score.svg)](https://glama.ai/mcp/servers/thorughbred78ai-svg/taiwan-gov-data-mcp)
 
 A **real MCP server** (stdio, newline-delimited JSON-RPC 2.0) — not an HTTP-wrapper write-up. It exposes local Taiwan water/livelihood package APIs plus central-agency public APIs as **41 MCP tools (36 read-only + 1 confirmation-gated write)**, plus resources and prompts, for Claude Desktop, Cursor, VS Code and other MCP hosts.
 
 **Quick start:** `git clone https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp.git && cd taiwan-gov-data-mcp && cargo build --release`, then point your MCP host at `target/release/taiwan-gov-data-mcp` (config example above). Prebuilt Linux x86_64 binary in [Releases](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp/releases). Requires system `curl`.
 
-Creator: HHHuang. License: MIT. No header logo, no keys, no personal data.
+Creator: HHHuang. License: MIT OR Apache-2.0. No header logo, no keys, no personal data.
 
 > **Unofficial integration.** Follow the latest official announcements for disaster/outage/transport decisions; call 119 in an emergency. Demo water-level thresholds are not official warnings; "unknown" and no-match results never mean safe. AI output requires professional judgement and must not be the sole basis for administrative action.
 

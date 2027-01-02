@@ -3,7 +3,7 @@ message: "If you use this software, please cite it as below."
 title: "Taiwan Gov Data MCP"
 authors:
   - name: "HHHuang"
-license: MIT
+license: "MIT OR Apache-2.0"
 repository-code: "https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp"
 abstract: "Taiwan government open-data MCP server (stdio JSON-RPC, Rust): 41 tools wrapping local Taiwan water/livelihood packages and keyless central-agency APIs, plus read-only DuckDB SQL over local CSV/Parquet/JSON. Read-only first; writes require confirmation."
 keywords:

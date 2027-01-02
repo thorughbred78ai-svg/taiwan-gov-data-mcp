@@ -1,0 +1,11 @@
+{
+  "title": "taiwan-gov-data-mcp",
+  "upload_type": "software",
+  "license": "MIT OR Apache-2.0",
+  "creators": [
+    {
+      "name": "HHHuang"
+    }
+  ],
+  "description": "taiwan-gov-data-mcp — Taiwan open-source tool (MIT OR Apache-2.0)."
+}

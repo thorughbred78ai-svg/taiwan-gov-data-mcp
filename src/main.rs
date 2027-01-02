@@ -82,6 +82,7 @@ fn services() -> Vec<Service> {
         Service { id: "bike", name_zh: "台灣公共自行車", name_en: "Taiwan Bike Info", port: 8922, health_path: "/api/health" },
         Service { id: "hillside", name_zh: "台灣山坡地保育/土石流", name_en: "Taiwan Hillside Conservation", port: 8923, health_path: "/api/health" },
         Service { id: "dashboard", name_zh: "台灣開放資料儀表板", name_en: "Taiwan Open Dashboard", port: 8925, health_path: "/api/health" },
+        Service { id: "procurement_radar", name_zh: "台灣政府採購雷達/採購法檢核", name_en: "Taiwan Procurement Radar / Act check", port: 8930, health_path: "/healthz" },
         Service { id: "water_hub", name_zh: "台灣統一水資源圖台（統一收集器）", name_en: "Taiwan Water Hub (unified collector)", port: 8936, health_path: "/api/health" },
     ]
 }
@@ -948,6 +949,15 @@ fn tools_list() -> Vec<Value> {
                 ("allowed_dir", prop("string", "允許讀取的目錄（選填）/ directory the path must stay under")),
                 ("preview_rows", json!({"type": "integer", "minimum": 0, "maximum": 50, "default": 5, "description": "預覽列數 / preview rows"})),
             ], &["path"]), true, false),
+        tool("taiwan_procurement_check", "採購法檢核 × GPA / Procurement Act check",
+            "台灣政府採購法程序檢核（本機 procurement-radar 8930 POST /api/check）：金額級距、等標期、押標金上限、異議申訴期限、WTO GPA 適用判定（附件×標的×金額，2025-2026 門檻逾期標示）。檢核輔助非法律意見，cannot_judge 不代表合規。Taiwan Procurement Act screening + WTO GPA applicability via local radar; not legal advice. Read-only.",
+            schema(vec![
+                ("category", prop("string", "works|goods|services 工程/財物/勞務")),
+                ("amount_twd", json!({"type": "integer", "minimum": 0, "description": "預算金額新臺幣 / budget TWD"})),
+                ("method", prop("string", "open|selective|limited|direct")),
+                ("gpa_annex", json!({"type": ["integer", "null"], "description": "GPA annex 1|2|3|0, null=unknown"})),
+                ("gpa_subject_covered", json!({"type": ["boolean", "null"], "description": "subject in GPA schedule, null=unknown"})),
+            ], &["category", "amount_twd"]), true, false),
         tool("gov_service_write", "⚠️ 寫入本機服務（需確認）/ WRITE to local service (confirmation required)",
             "WRITE — 唯一寫入工具：對 dashboard(8925)/water_level(8917) 的訂閱/門檻/淹水感測/書籤端點 POST 或 DELETE。必須先取得使用者明確確認並帶 confirm=true，否則不送出任何請求；GOV_MCP_READ_ONLY=1 時完全停用。金鑰寫入端點（/api/keys）不在白名單。The only write tool; requires explicit user confirmation via confirm=true, otherwise nothing is sent.",
             schema(vec![
@@ -1099,6 +1109,20 @@ fn write_tool(args: &Value) -> Value {
     match fetch(&method, &url, body.as_deref(), &[]) {
         Ok((status, resp)) => tool_result(&format!("WRITE {method} {url}"), status, &resp),
         Err(e) => tool_error(&format!("write request failed: {e}")),
+    }
+}
+
+fn procurement_check(args: &Value) -> Value {
+    let svc = match find_service("procurement_radar") {
+        Some(s) => s,
+        None => return tool_error("procurement_radar service not registered; cannot_judge"),
+    };
+    let base = match base_url(&svc) { Ok(b) => b, Err(e) => return tool_error(&e) };
+    let url = format!("{base}/api/check");
+    let body = serde_json::to_string(args).unwrap_or_else(|_| "{}".into());
+    match fetch("POST", &url, Some(&body), &[("content-type".into(), "application/json".into())]) {
+        Ok((status, resp)) => tool_result(&format!("procurement_radar {url}"), status, &resp),
+        Err(e) => tool_error(&format!("procurement-radar unreachable at {url}: {e}. Start taiwan-procurement-radar (8930); do not fabricate. cannot_judge")),
     }
 }
 
@@ -1259,6 +1283,7 @@ fn call_tool_inner(name: &str, args: &Value) -> Value {
         "duckdb_describe_file" => {
             local_tool_result("duckdb_describe_file (local, read-only)", duckdb_sql::duckdb_describe_file(args))
         }
+        "taiwan_procurement_check" => procurement_check(args),
         "gov_service_write" => write_tool(args),
         _ => tool_error(&format!("unknown tool: {name}")),
     }
@@ -1315,7 +1340,7 @@ GOV_MCP_READ_ONLY=1 可完全停用；/api/keys 永不經 MCP 寫入。\n\
 - AI 輸出須經專業判斷，不得作為行政處分或正式警戒之唯一依據。\n\n\
 Unofficial integration. Follow official announcements; call 119 in an emergency. \
 Demo thresholds are not official warnings; unknown/no-match never means safe. \
-Offline services return explicit errors, never fabricated data. 38/41 tools are \
+Offline services return explicit errors, never fabricated data. 39/42 tools are \
 read-only; the single write tool requires confirm=true. Keys come only from \
 environment variables and are never stored or echoed. DuckDB tools are read-only SELECT/WITH over local CSV/Parquet/JSON under path restrictions; URLs, globs and sensitive paths are rejected.\n";
 
@@ -1540,7 +1565,7 @@ mod tests {
     #[test]
     fn tools_count_and_write_annotation() {
         let tools = tools_list();
-        assert_eq!(tools.len(), 41);
+        assert_eq!(tools.len(), 42);
         let writes: Vec<&Value> = tools
             .iter()
             .filter(|t| t["annotations"]["readOnlyHint"] == json!(false))

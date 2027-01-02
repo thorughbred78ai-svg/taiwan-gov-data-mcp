@@ -1,6 +1,6 @@
 # MCP client setup — Taiwan Gov Data MCP
 
-41 tools over stdio JSON-RPC. Build first:
+42 tools over stdio JSON-RPC. Build first:
 
 ```bash
 git clone https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp
@@ -74,7 +74,10 @@ no arguments; add environment variables only if you use key-gated tools
 (e.g. `CWA_API_KEY` with your own key — never share it). Save, then drag
 the server from the **MCP** sidebar onto the canvas and enable **Tool
 mode** to use it from an Agent. Leave the **Tool** field blank for all
-41 tools, or pick one tool. Write tools still require explicit
+42 tools, or pick one tool. Write tools still require explicit
 confirmation. JSON alternative: paste
 `{"mcpServers":{"taiwan-gov-data":{"command":"taiwan-gov-data-mcp"}}}`.
 Custom Python components are in `../langflow/`.
+
+## taiwan_procurement_check
+Example: `{"category":"goods","amount_twd":6000000,"method":"open","gpa_annex":1,"gpa_subject_covered":true}` → tier + GPA verdict (screening aid, not legal advice; cannot_judge never means compliant).

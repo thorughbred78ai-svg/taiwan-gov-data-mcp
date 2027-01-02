@@ -1,7 +1,7 @@
-# Tool examples (English) — all 41 tools
+# Tool examples (English) — all 42 tools
 
 One `tools/call` example per tool, verified against the live `tools/list`
-output of the release binary on 2027-01-02 (41 tools: 38 read-only,
+output of the release binary on 2027-01-02 (42 tools: 38 read-only,
 `gov_service_write` is the only write tool and requires `confirm=true`,
 plus local-AI start/stop controls). Parameters are illustrative; see
 [API.md](API.md) for full schemas. Local-service tools need the sister
@@ -265,3 +265,6 @@ Send each example as the `params` of a JSON-RPC `tools/call` request over stdio:
 - `cwa_dataset` / `moenv_air_quality` need the operator's own API key in env (`CWA_API_KEY` / `MOENV_API_KEY`); without it they return an explicit error. Keys are never accepted as tool arguments.
 - `gov_service_write`: show service/method/path/body to the user and get explicit confirmation before `confirm=true`; `GOV_MCP_READ_ONLY=1` disables it entirely.
 - DuckDB tools are read-only, single SELECT/WITH, local files only; see API.md for the fail-closed rules.
+
+## taiwan_procurement_check
+Example: `{"category":"goods","amount_twd":6000000,"method":"open","gpa_annex":1,"gpa_subject_covered":true}` → tier + GPA verdict (screening aid, not legal advice; cannot_judge never means compliant).

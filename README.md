@@ -24,14 +24,14 @@ Not for: Not an official government service; some tools need your own API keys o
 
 ## Architecture
 
-![Taiwan Gov Data MCP architecture: MCP hosts such as Claude Desktop, Cursor and VS Code call a Rust stdio JSON-RPC server exposing 41 tools plus read-only DuckDB SQL, wrapping 14 local Taiwan open-data packages, keyless central-agency APIs and local data files.](docs/architecture.png)
+![Taiwan Gov Data MCP architecture: MCP hosts such as Claude Desktop, Cursor and VS Code call a Rust stdio JSON-RPC server exposing 42 tools plus read-only DuckDB SQL, wrapping 14 local Taiwan open-data packages, keyless central-agency APIs and local data files.](docs/architecture.png)
 
 <details>
 <summary>Architecture diagram source (Mermaid)</summary>
 
 ```mermaid
 flowchart LR
-  HOST[MCP hosts: Claude Desktop / Cursor / VS Code] --> MCP[Rust MCP server: 41 tools]
+  HOST[MCP hosts: Claude Desktop / Cursor / VS Code] --> MCP[Rust MCP server: 42 tools]
   MCP --> LOCAL[14 local Taiwan packages]
   MCP --> AGENCY[Keyless central-agency APIs]
   MCP --> DUCK[DuckDB read-only SQL on local files]
@@ -42,7 +42,7 @@ flowchart LR
 
 ![stdio demo](docs/demo.gif)
 
-*Demo GIF: real local stdio session (`tools/list` → 41 tools, read-only DuckDB query). Synthetic query, no keys, no live agency data.*
+*Demo GIF: real local stdio session (`tools/list` → 42 tools, read-only DuckDB query). Synthetic query, no keys, no live agency data.*
 
 **English docs:** [Tool examples (all 41)](docs/TOOL-EXAMPLES.md) · [Directory submissions](docs/DIRECTORY-SUBMISSIONS.md)
 
@@ -173,6 +173,8 @@ python3 examples/mcp_client.py  # 最小 MCP client 範例
 - 上游資料正確性、更新頻率與授權以各機關/套件說明為準。
 
 ---
+
+- `taiwan_procurement_check`：採購法檢核 × WTO GPA 適用判定（本機 procurement-radar 8930，唯讀，非法律意見）
 
 ## English
 
